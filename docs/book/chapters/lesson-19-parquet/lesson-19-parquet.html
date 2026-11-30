@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>20 Parquet and GeoParquet – EDS 220 - Working with Environmental Datasets</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-158031087360bce0ff56dc785ce39e06.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+
+<link rel="stylesheet" href="../../../styles.css">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">EDS 220 - Working with Environmental Datasets</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../index.html"> 
+<span class="menu-text">home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../setup/setup-landing.html"> 
+<span class="menu-text">setup</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-week-by-week" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">week by week</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-week-by-week">    
+        <li>
+    <a class="dropdown-item" href="../../../week-by-week/previous-years.html">
+ <span class="dropdown-text">past years</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../../week-by-week/weekly-descriptions/week-0-2026.html">
+ <span class="dropdown-text">week 0</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../../week-by-week/weekly-descriptions/week-1-2026.html">
+ <span class="dropdown-text">week 1</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../../week-by-week/weekly-descriptions/week-2-2026.html">
+ <span class="dropdown-text">week 2</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../../week-by-week/weekly-descriptions/week-3-2026.html">
+ <span class="dropdown-text">week 3</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../../week-by-week/weekly-descriptions/week-4-2026.html">
+ <span class="dropdown-text">week 4</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../../week-by-week/weekly-descriptions/week-5-2026.html">
+ <span class="dropdown-text">week 5</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../../week-by-week/weekly-descriptions/week-6-2026.html">
+ <span class="dropdown-text">week 6</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../../week-by-week/weekly-descriptions/week-7-2026.html">
+ <span class="dropdown-text">week 7</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../../week-by-week/weekly-descriptions/week-8-2026.html">
+ <span class="dropdown-text">week 8</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../../week-by-week/weekly-descriptions/week-9-2026.html">
+ <span class="dropdown-text">week 9</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link active" href="../../../book/preface.html" aria-current="page"> 
+<span class="menu-text">notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../discussion-sections/discussion-sections-listing.html"> 
+<span class="menu-text">discussion sections</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-assignments" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">assignments</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-assignments">    
+        <li>
+    <a class="dropdown-item" href="../../../assignments/assignment1.html">
+ <span class="dropdown-text">assignment 1</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../../assignments/assignment2.html">
+ <span class="dropdown-text">assignment 2</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../../assignments/assignment3.html">
+ <span class="dropdown-text">assignment 3</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../../assignments/assignment4-palisades-eaton-fires.html">
+ <span class="dropdown-text">assignment 4</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../../assignments/final-project.html">
+ <span class="dropdown-text">final project</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-bi-github" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+      <i class="bi bi-github" role="img">
+</i> 
+ <span class="menu-text"></span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-bi-github">    
+        <li>
+    <a class="dropdown-item" href="https://github.com/carmengg/MEDS-eds-220-course">
+ <span class="dropdown-text">Source code</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://github.com/carmengg/MEDS-eds-220-course/issues">
+ <span class="dropdown-text">Report a bug</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../../book/chapters/lesson-8-crs.html">Vector data</a></li><li class="breadcrumb-item"><a href="../../../book/chapters/lesson-19-parquet/lesson-19-parquet.html">20 Parquet and GeoParquet</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+  <div id="quarto-announcement" data-announcement-id="cf6b34a6e4e41db35edb89dcbd17f822" class="alert alert-primary hidden"><i class="bi bi-hammer quarto-announcement-icon"></i><div class="quarto-announcement-content">
+<p>This website is under construction.</p>
+</div><i class="bi bi-x-lg quarto-announcement-action"></i></div>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../book/preface.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">About</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../book/chapters/lesson-1-python-review.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Python review</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Tabular data</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../book/chapters/lesson-2-series-dataframes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1 <code>pandas</code> series and data frames</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../book/chapters/lesson-3-pandas-subsetting/lesson-3-pandas-subsetting.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2 Subsetting</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../book/chapters/lesson-4-plotting-pandas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3 Basic plotting</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../book/chapters/lesson-5-updating-dataframes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4 Updating data frames</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../book/chapters/lesson-6-groupby.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5 Grouping</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../book/chapters/lesson-7-time-series.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6 Time series</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../book/chapters/lesson-18-linear-regression/lesson-18-linear-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7 Linear regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../book/chapters/merging-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Merging data</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Vector data</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../book/chapters/lesson-8-crs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9 Coordinate reference systems</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../book/chapters/lesson-9-vector-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10 Vector data formats</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../book/chapters/lesson-10-geopandas-intro/lesson-10-geopandas-intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">11 <code>geopandas</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../book/chapters/lesson-11-csv-to-geodataframe/lesson-11-csv-to-geo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">12 Streamline your code</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../book/chapters/lesson-11-csv-to-geodataframe/lesson-11-functions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">13 Functions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../book/chapters/lesson-12-merge-data/lesson-12-merge-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14 Reprojecting and merging</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../book/chapters/lesson-13-clipping/lesson-13-clipping.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15 Clipping</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../book/chapters/lesson-19-parquet/lesson-19-parquet.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">20 Parquet and GeoParquet</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Multidimensional data</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../book/chapters/lesson-14-xarray/lesson-14-xarray.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">16 netCDF and <code>xarray</code></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Raster data</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../book/chapters/lesson-15-rioxarray/lesson-15-rioxarray.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">17 <code>rioxarray</code></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../book/chapters/lesson-16-STAC.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">18 STAC specification</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../book/chapters/lesson-17-raster-wrangling/lesson-17-raster-wrangling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">19 Land cover statistics</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../book/appendices/comments-guidelines.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Commenting code</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../book/appendices/A-python-environments.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Conda environments</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../book/appendices/git-merge-conflicts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Merge conflicts</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">In this lesson</h2>
+   
+  <ul>
+  <li><a href="#about-the-data" id="toc-about-the-data" class="nav-link active" data-scroll-target="#about-the-data">About the data</a></li>
+  <li><a href="#row-based-and-column-based-formats" id="toc-row-based-and-column-based-formats" class="nav-link" data-scroll-target="#row-based-and-column-based-formats">Row-based and column-based formats</a></li>
+  <li><a href="#import-and-clean-the-csv" id="toc-import-and-clean-the-csv" class="nav-link" data-scroll-target="#import-and-clean-the-csv">Import and clean the CSV</a></li>
+  <li><a href="#saving-to-csv" id="toc-saving-to-csv" class="nav-link" data-scroll-target="#saving-to-csv">Saving to CSV</a></li>
+  <li><a href="#write-and-read-a-parquet-file" id="toc-write-and-read-a-parquet-file" class="nav-link" data-scroll-target="#write-and-read-a-parquet-file">Write and read a Parquet file</a>
+  <ul class="collapse">
+  <li><a href="#data-types" id="toc-data-types" class="nav-link" data-scroll-target="#data-types">Data types</a></li>
+  <li><a href="#file-size" id="toc-file-size" class="nav-link" data-scroll-target="#file-size">File size</a></li>
+  </ul></li>
+  <li><a href="#read-only-what-you-need" id="toc-read-only-what-you-need" class="nav-link" data-scroll-target="#read-only-what-you-need">Read only what you need</a>
+  <ul class="collapse">
+  <li><a href="#look-at-the-file-before-loading-it" id="toc-look-at-the-file-before-loading-it" class="nav-link" data-scroll-target="#look-at-the-file-before-loading-it">Look at the file before loading it</a></li>
+  <li><a href="#select-columns" id="toc-select-columns" class="nav-link" data-scroll-target="#select-columns">Select columns</a></li>
+  <li><a href="#select-rows" id="toc-select-rows" class="nav-link" data-scroll-target="#select-rows">Select rows</a></li>
+  </ul></li>
+  <li><a href="#geoparquet" id="toc-geoparquet" class="nav-link" data-scroll-target="#geoparquet">GeoParquet</a>
+  <ul class="collapse">
+  <li><a href="#write-and-read-a-geoparquet-file" id="toc-write-and-read-a-geoparquet-file" class="nav-link" data-scroll-target="#write-and-read-a-geoparquet-file">Write and read a GeoParquet file</a></li>
+  <li><a href="#file-size-1" id="toc-file-size-1" class="nav-link" data-scroll-target="#file-size-1">File size</a></li>
+  <li><a href="#select-columns-and-rows" id="toc-select-columns-and-rows" class="nav-link" data-scroll-target="#select-columns-and-rows">Select columns and rows</a></li>
+  <li><a href="#column-names" id="toc-column-names" class="nav-link" data-scroll-target="#column-names">Column names</a></li>
+  </ul></li>
+  <li><a href="#which-format-should-i-use" id="toc-which-format-should-i-use" class="nav-link" data-scroll-target="#which-format-should-i-use">Which format should I use?</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises">Exercises</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../../book/chapters/lesson-8-crs.html">Vector data</a></li><li class="breadcrumb-item"><a href="../../../book/chapters/lesson-19-parquet/lesson-19-parquet.html">20 Parquet and GeoParquet</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">20 Parquet and GeoParquet</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>In <a href="../../../assignments/assignment3.html">assignment 3</a> we worked with a CSV file with more than half a million rows about spill incidents in New York State. Every time we restarted the notebook we had to read the whole 100 MB file again and repeat the same cleaning steps: simplify the column names and convert the dates. Is there a way to save our cleaned data so that it comes back exactly as we left it? And can we open only the part of a big file that we need? In this lesson we answer these questions with <strong>Parquet</strong>, a file format designed for data analysis, and <strong>GeoParquet</strong>, its geospatial version.</p>
+<p>By the end of this lesson, students will be able to:</p>
+<ul>
+<li>explain the difference between a row-based file format and a column-based file format,</li>
+<li>save a <code>pandas.DataFrame</code> as a Parquet file and read it back,</li>
+<li>compare a CSV file and a Parquet file by the data types they keep, their size and the time they take to read,</li>
+<li>read only the columns and rows they need from a Parquet file,</li>
+<li>save a <code>geopandas.GeoDataFrame</code> as a GeoParquet file and compare it with a shapefile, and</li>
+<li>decide which file format to use at each step of a workflow.</li>
+</ul>
+<section id="about-the-data" class="level2">
+<h2 class="anchored" data-anchor-id="about-the-data">About the data</h2>
+<p>In this lesson we will use the two datasets from <a href="../../../assignments/assignment3.html">assignment 3</a>.</p>
+<p>The first one is the <a href="https://data.ny.gov/Energy-Environment/Spill-Incidents/u44d-k5fk">Spill Incidents dataset</a> from the New York State Department of Environmental Conservation <span class="citation" data-cites="nysdec_spill_incidents_2026"><a href="#ref-nysdec_spill_incidents_2026" role="doc-biblioref">[1]</a></span>. It is a CSV file with information about spills of petroleum and other hazardous materials: where and when each spill happened, the material and the quantity spilled.</p>
+<p>The second one is the <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2026.html">TIGER shapefile of the US counties from the United States Census Bureau</a> <span class="citation" data-cites="us_census_bureau_tiger_2026_counties"><a href="#ref-us_census_bureau_tiger_2026_counties" role="doc-biblioref">[2]</a></span>.</p>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<p>Copy the following from the <code>data</code> directory of your <code>eds220-hwk3</code> repository into a <code>data</code> directory next to your notebook:</p>
+<ul>
+<li>the spills CSV file (<code>Spill_Incidents_YYYYMMDD.csv</code>), and</li>
+<li>the <code>tl_2026_us_county</code> folder.</li>
+</ul>
+<p>The date at the end of the name of your spills file may be different from the one in these notes, depending on when you downloaded it.</p>
+</div>
+</div>
+</div>
+<p>The <code>pandas</code> and <code>geopandas</code> packages use the <a href="https://arrow.apache.org/docs/python/"><code>pyarrow</code></a> package to read and write Parquet files <span class="citation" data-cites="apache_arrow"><a href="#ref-apache_arrow" role="doc-biblioref">[3]</a></span>.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Environment setup
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>To check whether <code>pyarrow</code> is installed in your <code>eds220-env</code> environment, run <code>import pyarrow</code> in a notebook cell. If you get an error, open a terminal and run:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> activate eds220-env</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> install <span class="at">-c</span> conda-forge pyarrow</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Then restart the kernel of your notebook.</p>
+</div>
+</div>
+</section>
+<section id="row-based-and-column-based-formats" class="level2">
+<h2 class="anchored" data-anchor-id="row-based-and-column-based-formats">Row-based and column-based formats</h2>
+<p>A CSV file is a <strong>row-based</strong> format. It is a plain text file where each line is one row of the table and the values in the row are separated by commas. These are three rows from our spills file, showing only four of its columns:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>Spill Number,County,Spill Date,Material Family</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>0107132,Westchester,10/10/2001,Other</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>0405586,Queens,08/21/2004,Other</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>0204667,Bronx,08/02/2002,Petroleum</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Everything in a CSV file is text. The file doesn’t say whether <code>0107132</code> is a number or a code, or whether <code>10/10/2001</code> is a date. <code>pandas</code> has to guess each column’s data type every time it reads the file.</p>
+<p><a href="https://parquet.apache.org/"><strong>Apache Parquet</strong></a> is an open source, <strong>column-based</strong> (or <em>columnar</em>) format <span class="citation" data-cites="apache_parquet"><a href="#ref-apache_parquet" role="doc-biblioref">[4]</a></span>. It stores the values of each column together, along with the column’s name and data type. At the end of the file there is a <strong>footer</strong> that describes its contents. The figure below shows three rows of the spills table stored in the two formats, with one color per column. The table in the figure is the clean version we will create in a moment, with simplified column names and the dates stored as dates:</p>
+<p><a href="../../../book/images/lesson-19/row-vs-column.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="../../../book/images/lesson-19/row-vs-column.png" class="img-fluid" alt="Three rows of the clean spills table stored as a CSV file and as a Parquet file. In the CSV file each line is a row and the values of the four columns alternate. In the Parquet file the values of each column are stored together with the column's name and data type, followed by a footer with the column names, data types and number of rows."></a></p>
+<p>Parquet files have three properties that we will see in this lesson:</p>
+<ol type="1">
+<li><strong>The data types are saved in the file.</strong> A date is read back as a date and a code as a code.</li>
+<li><strong>The files are smaller.</strong> The values within a column are similar to each other, so they can be compressed well.</li>
+<li><strong>We can read part of the file.</strong> Each column is stored separately, so we are able to read only a few columns out of the whole file.</li>
+</ol>
+<p>The main differences between the two formats are:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>CSV</th>
+<th>Parquet</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Layout</td>
+<td>row by row</td>
+<td>column by column</td>
+</tr>
+<tr class="even">
+<td>Stored as</td>
+<td>plain text</td>
+<td>compressed binary</td>
+</tr>
+<tr class="odd">
+<td>Data types</td>
+<td>guessed when reading the file</td>
+<td>saved in the file</td>
+</tr>
+<tr class="even">
+<td>Reading a few columns</td>
+<td>the whole file is read</td>
+<td>only those columns are read</td>
+</tr>
+<tr class="odd">
+<td>Can be opened in a text editor</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="import-and-clean-the-csv" class="level2">
+<h2 class="anchored" data-anchor-id="import-and-clean-the-csv">Import and clean the CSV</h2>
+<p>Let’s start by importing the packages we will use:</p>
+<div id="f2ecc49f" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> geopandas <span class="im">as</span> gpd</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pyarrow.parquet <span class="im">as</span> pq</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>First, we import the spills data. We also want to know how long it takes to read the file, so we will time it with the <code>time()</code> function from the <code>time</code> module. <code>time.time()</code> returns the current time in seconds. Calling it before and after reading the file and subtracting gives us the seconds it took:</p>
+<div id="47b37536" class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>fp_csv <span class="op">=</span> os.path.join(<span class="st">'data'</span>, <span class="st">'Spill_Incidents_20261129.csv'</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Read the CSV file and time it</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>start <span class="op">=</span> time.time()</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>spills <span class="op">=</span> pd.read_csv(fp_csv, dtype<span class="op">=</span>{<span class="st">'Spill Number'</span>: <span class="bu">str</span>, <span class="st">'SWIS Code'</span>: <span class="bu">str</span>})</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>csv_seconds <span class="op">=</span> time.time() <span class="op">-</span> start</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Notice the <code>dtype</code> parameter for <code>pd.read_csv</code>. The spill numbers and the SWIS codes are codes that can start with zeros, like <code>0107132</code> and <code>0301</code>. With <code>dtype</code> we tell <code>pandas</code> to read these two columns as strings so the zeros are kept. Let’s check how long it too to read in the data:</p>
+<div id="7d8c7787" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Time to read the CSV file: </span><span class="sc">{</span>csv_seconds<span class="sc">:.2f}</span><span class="ss"> seconds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Time to read the CSV file: 0.67 seconds</code></pre>
+</div>
+</div>
+<p>Next, we repeat the cleaning from assignment 3: we simplify the column names and convert the three columns with dates from strings to dates.</p>
+<div id="2155a8e1" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Simplify column names</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>spills.columns <span class="op">=</span> spills.columns.<span class="bu">str</span>.lower().<span class="bu">str</span>.replace(<span class="st">' '</span>, <span class="st">'_'</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert the date columns from strings to dates</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> column <span class="kw">in</span> [<span class="st">'spill_date'</span>, <span class="st">'received_date'</span>, <span class="st">'close_date'</span>]:</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    spills[column] <span class="op">=</span> pd.to_datetime(spills[column])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>These are the data types of our clean data frame:</p>
+<div id="c2850b83" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>spills.dtypes</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="5">
+<pre><code>spill_number                     object
+program_facility_name            object
+street_1                         object
+street_2                         object
+locality                         object
+county                           object
+zip_code                         object
+swis_code                        object
+dec_region                        int64
+spill_date               datetime64[ns]
+received_date            datetime64[ns]
+contributing_factor              object
+waterbody                        object
+source                           object
+close_date               datetime64[ns]
+material_name                    object
+material_family                  object
+quantity                         object
+units                            object
+recovered                        object
+dtype: object</code></pre>
+</div>
+</div>
+</section>
+<section id="saving-to-csv" class="level2">
+<h2 class="anchored" data-anchor-id="saving-to-csv">Saving to CSV</h2>
+<p>Our data is clean now. Suppose we want to save it so we don’t have to repeat the cleaning the next time we open the notebook. The <code>to_csv()</code> method saves a data frame as a CSV file. With <code>index=False</code> the index is not written to the file:</p>
+<div id="adad5c0c" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Save the clean data as a CSV file</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>fp_clean_csv <span class="op">=</span> os.path.join(<span class="st">'data'</span>, <span class="st">'spills_clean.csv'</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>spills.to_csv(fp_clean_csv, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Read it again</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>spills_from_csv <span class="op">=</span> pd.read_csv(fp_clean_csv)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Let’s compare the data types of the data frame we saved and the one we read back:</p>
+<div id="c5d63274" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({<span class="st">'clean'</span>: spills.dtypes,</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>              <span class="st">'from_csv'</span>: spills_from_csv.dtypes})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="7">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">clean</th>
+<th data-quarto-table-cell-role="th">from_csv</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">spill_number</th>
+<td>object</td>
+<td>int64</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">program_facility_name</th>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">street_1</th>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">street_2</th>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">locality</th>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">county</th>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">zip_code</th>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">swis_code</th>
+<td>object</td>
+<td>int64</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">dec_region</th>
+<td>int64</td>
+<td>int64</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">spill_date</th>
+<td>datetime64[ns]</td>
+<td>object</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">received_date</th>
+<td>datetime64[ns]</td>
+<td>object</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">contributing_factor</th>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">waterbody</th>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">source</th>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">close_date</th>
+<td>datetime64[ns]</td>
+<td>object</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">material_name</th>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">material_family</th>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">quantity</th>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">units</th>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">recovered</th>
+<td>object</td>
+<td>object</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Check-in
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Which columns changed data type?</li>
+<li>Compare the output of <code>spills['spill_number'].head(3)</code> and <code>spills_from_csv['spill_number'].head(3)</code>. What happened to the spill numbers?</li>
+<li>Did we get a warning or an error at any point?</li>
+</ol>
+</div>
+</div>
+<p>The CSV file kept the values as text and lost the data types. When we read it again <code>pandas</code> guessed the types, and its guesses were not the ones we had set. We would need to remember to use <code>dtype</code> and to convert the dates every time we read the file.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>A silent failure
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The spill numbers and the SWIS codes lost their leading zeros and we did not get any warning. This is another example of a <a href="../../../book/chapters/lesson-15-rioxarray/lesson-15-rioxarray.html#data-type-issues">silent failure</a>. After saving data and reading it back, check that you got what you saved.</p>
+</div>
+</div>
+</section>
+<section id="write-and-read-a-parquet-file" class="level2">
+<h2 class="anchored" data-anchor-id="write-and-read-a-parquet-file">Write and read a Parquet file</h2>
+<p>Now let’s save the same data frame as a Parquet file using the <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_parquet.html"><code>to_parquet()</code> method</a>:</p>
+<div id="18b5159a" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Save the clean data as a Parquet file</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>fp_parquet <span class="op">=</span> os.path.join(<span class="st">'data'</span>, <span class="st">'spills.parquet'</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>spills.to_parquet(fp_parquet)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>To read it back we use the <a href="https://pandas.pydata.org/docs/reference/api/pandas.read_parquet.html"><code>pd.read_parquet()</code> function</a>. We time it too:</p>
+<div id="a5afb08b" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>start <span class="op">=</span> time.time()</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>spills_from_parquet <span class="op">=</span> pd.read_parquet(fp_parquet)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>parquet_seconds <span class="op">=</span> time.time() <span class="op">-</span> start</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Time to read the CSV file: </span><span class="sc">{</span>csv_seconds<span class="sc">:.2f}</span><span class="ss"> seconds"</span>)</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Time to read the Parquet file: </span><span class="sc">{</span>parquet_seconds<span class="sc">:.2f}</span><span class="ss"> seconds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Time to read the CSV file: 0.67 seconds
+Time to read the Parquet file: 0.23 seconds</code></pre>
+</div>
+</div>
+<p>The times change from one computer to another and from one run to the next, and the first time we read a Parquet file in a session can be slower.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Check-in
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Which file was faster to read on your computer? How many times faster?</p>
+</div>
+</div>
+<section id="data-types" class="level3">
+<h3 class="anchored" data-anchor-id="data-types">Data types</h3>
+<p>Let’s compare the data types again, now with the three data frames:</p>
+<div id="36f4be61" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({<span class="st">'clean'</span>: spills.dtypes,</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>              <span class="st">'from_csv'</span>: spills_from_csv.dtypes,</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>              <span class="st">'from_parquet'</span>: spills_from_parquet.dtypes})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="11">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">clean</th>
+<th data-quarto-table-cell-role="th">from_csv</th>
+<th data-quarto-table-cell-role="th">from_parquet</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">spill_number</th>
+<td>object</td>
+<td>int64</td>
+<td>object</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">program_facility_name</th>
+<td>object</td>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">street_1</th>
+<td>object</td>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">street_2</th>
+<td>object</td>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">locality</th>
+<td>object</td>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">county</th>
+<td>object</td>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">zip_code</th>
+<td>object</td>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">swis_code</th>
+<td>object</td>
+<td>int64</td>
+<td>object</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">dec_region</th>
+<td>int64</td>
+<td>int64</td>
+<td>int64</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">spill_date</th>
+<td>datetime64[ns]</td>
+<td>object</td>
+<td>datetime64[ns]</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">received_date</th>
+<td>datetime64[ns]</td>
+<td>object</td>
+<td>datetime64[ns]</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">contributing_factor</th>
+<td>object</td>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">waterbody</th>
+<td>object</td>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">source</th>
+<td>object</td>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">close_date</th>
+<td>datetime64[ns]</td>
+<td>object</td>
+<td>datetime64[ns]</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">material_name</th>
+<td>object</td>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">material_family</th>
+<td>object</td>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">quantity</th>
+<td>object</td>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">units</th>
+<td>object</td>
+<td>object</td>
+<td>object</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">recovered</th>
+<td>object</td>
+<td>object</td>
+<td>object</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The data frame we read from the Parquet file has the same data types as the one we saved. The dates are dates and the codes are strings. In fact, the two data frames are equal:</p>
+<div id="11a4686c" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the Parquet data we read is the same as the data we saved</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>spills_from_parquet.equals(spills)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="12">
+<pre><code>True</code></pre>
+</div>
+</div>
+<p>Which was not the case for the CSV file:</p>
+<div id="7652464d" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the CSV data we read is the same as the data we saved</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>spills_from_csv.equals(spills)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="13">
+<pre><code>False</code></pre>
+</div>
+</div>
+</section>
+<section id="file-size" class="level3">
+<h3 class="anchored" data-anchor-id="file-size">File size</h3>
+<p>The <code>os.path.getsize()</code> function returns the size of a file in bytes. Let’s use it to compare the two files we saved, which contain the same data:</p>
+<div id="3e728ccf" class="cell" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># File sizes in megabytes (1 MB = 1000^2 bytes)</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>csv_size <span class="op">=</span> os.path.getsize(fp_clean_csv) <span class="op">/</span> <span class="dv">1000</span><span class="op">**</span><span class="dv">2</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>parquet_size <span class="op">=</span> os.path.getsize(fp_parquet) <span class="op">/</span> <span class="dv">1000</span><span class="op">**</span><span class="dv">2</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"CSV file: </span><span class="sc">{</span>csv_size<span class="sc">:.1f}</span><span class="ss"> MB"</span>)</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Parquet file: </span><span class="sc">{</span>parquet_size<span class="sc">:.1f}</span><span class="ss"> MB"</span>)</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"The CSV file is </span><span class="sc">{</span>csv_size <span class="op">/</span> parquet_size<span class="sc">:.1f}</span><span class="ss"> times bigger than the Parquet file"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>CSV file: 102.1 MB
+Parquet file: 23.4 MB
+The CSV file is 4.4 times bigger than the Parquet file</code></pre>
+</div>
+</div>
+<p>The Parquet file is several times smaller than the CSV file. One reason is that the values in a column repeat a lot. For example, the <code>material_family</code> column has more than half a million rows and only four different values:</p>
+<div id="05411f2c" class="cell" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>spills[<span class="st">'material_family'</span>].value_counts()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="15">
+<pre><code>material_family
+Petroleum             486371
+Other                  70981
+Hazardous Material     17676
+Oxygenates               399
+Name: count, dtype: int64</code></pre>
+</div>
+</div>
+<p>A CSV file writes out <code>Petroleum</code> in full in every row where it appears. A Parquet file writes each different value of the column once and, for each row, it only stores a short code that points to the value. After that, each column is compressed. The figure below shows this for eight example rows that have three of the four values:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="../../../book/images/lesson-19/column-compression.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img src="../../../book/images/lesson-19/column-compression.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%" alt="A column with the values Petroleum, Other and Hazardous Material repeated over eight rows. In a CSV file every value is written out in full. In a Parquet file each different value is written once next to a code (0, 1, 2) and the eight rows only store the codes. Then each column is compressed."></a></p>
+</figure>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Check-in
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This structure shows that a Parquet file is not a text file, so we can’t read it in a text editor the way we read a CSV file. When could this be a disadvantage?</p>
+</div>
+</div>
+</section>
+</section>
+<section id="read-only-what-you-need" class="level2">
+<h2 class="anchored" data-anchor-id="read-only-what-you-need">Read only what you need</h2>
+<p>So far we have read the whole Parquet file. Its main advantage shows up when we only need a part of it.</p>
+<section id="look-at-the-file-before-loading-it" class="level3">
+<h3 class="anchored" data-anchor-id="look-at-the-file-before-loading-it">Look at the file before loading it</h3>
+<p>A Parquet file stores a description of its contents, called its <strong>metadata</strong>. The metadata includes the number of rows and the file’s <strong>schema</strong>: the name and data type of each column. We can read the metadata without loading any data, using the <code>pyarrow.parquet</code> module we imported as <code>pq</code>:</p>
+<div id="5c902f94" class="cell" data-execution_count="17">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Number of rows and columns</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>metadata <span class="op">=</span> pq.read_metadata(fp_parquet)</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Rows: </span><span class="sc">{</span>metadata<span class="sc">.</span>num_rows<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Columns: </span><span class="sc">{</span>metadata<span class="sc">.</span>num_columns<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 575427
+Columns: 20</code></pre>
+</div>
+</div>
+<div id="ba368f4d" class="cell" data-execution_count="18">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Names and data types of the columns</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>pq.read_schema(fp_parquet)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="18">
+<pre><code>spill_number: string
+program_facility_name: string
+street_1: string
+street_2: string
+locality: string
+county: string
+zip_code: string
+swis_code: string
+dec_region: int64
+spill_date: timestamp[ns]
+received_date: timestamp[ns]
+contributing_factor: string
+waterbody: string
+source: string
+close_date: timestamp[ns]
+material_name: string
+material_family: string
+quantity: string
+units: string
+recovered: string
+-- schema metadata --
+pandas: '{"index_columns": [{"kind": "range", "name": null, "start": 0, "' + 2720</code></pre>
+</div>
+</div>
+<p>The line after <code>-- schema metadata --</code> is extra information <code>pandas</code> saved to rebuild the data frame.</p>
+<p>For a file with many gigabytes of data, checking the schema first tells us which columns we need before reading any of them.</p>
+</section>
+<section id="select-columns" class="level3">
+<h3 class="anchored" data-anchor-id="select-columns">Select columns</h3>
+<p>Suppose we only need two columns of the table. To get them from a CSV file, every line of the file has to be read. With a Parquet file, the footer is read first (step 1 in the figure), since it says where each column is stored in the file. Then only the two columns we asked for are read (step 2), and the rest of the file is skipped:</p>
+<p><a href="../../../book/images/lesson-19/read-columns.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img src="../../../book/images/lesson-19/read-columns.png" class="img-fluid" alt="Reading the county and spill_date columns from a CSV file and from a Parquet file. In the CSV file the whole file is read. In the Parquet file the footer is read first, then only the county and spill_date columns. The spill_number and material_family columns are skipped."></a></p>
+<p>The <code>columns</code> parameter of <code>pd.read_parquet()</code> takes a list with the names of the columns to read:</p>
+<div id="98022f5a" class="cell" data-execution_count="19">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>start <span class="op">=</span> time.time()</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>spills_subset <span class="op">=</span> pd.read_parquet(fp_parquet, columns<span class="op">=</span>[<span class="st">'county'</span>, <span class="st">'spill_date'</span>])</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>subset_seconds <span class="op">=</span> time.time() <span class="op">-</span> start</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Time to read 2 of the </span><span class="sc">{</span>metadata<span class="sc">.</span>num_columns<span class="sc">}</span><span class="ss"> columns: </span><span class="sc">{</span>subset_seconds<span class="sc">:.2f}</span><span class="ss"> seconds"</span>)</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>spills_subset.head(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Time to read 2 of the 20 columns: 0.01 seconds</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="19">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">county</th>
+<th data-quarto-table-cell-role="th">spill_date</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>Westchester</td>
+<td>2001-10-10</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>Queens</td>
+<td>2004-08-21</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>Queens</td>
+<td>2004-08-21</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="select-rows" class="level3">
+<h3 class="anchored" data-anchor-id="select-rows">Select rows</h3>
+<p>The <code>filters</code> parameter selects rows while reading the file. Each condition is a tuple with three elements, <code>(column, operator, value)</code>, and the conditions go in a list. A row is read only if it satisfies all the conditions.</p>
+<p>In assignment 3 we selected the petroleum spills that happened in 2023. This is how we get the same rows directly from the file:</p>
+<div id="42c86906" class="cell" data-execution_count="20">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Conditions: petroleum spills between January 1 and December 31, 2023</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>conditions <span class="op">=</span> [(<span class="st">'material_family'</span>, <span class="st">'=='</span>, <span class="st">'Petroleum'</span>),</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>              (<span class="st">'spill_date'</span>, <span class="st">'&gt;='</span>, pd.Timestamp(<span class="st">'2023-01-01'</span>)),</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>              (<span class="st">'spill_date'</span>, <span class="st">'&lt;='</span>, pd.Timestamp(<span class="st">'2023-12-31'</span>))]</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>petr_23 <span class="op">=</span> pd.read_parquet(fp_parquet, filters<span class="op">=</span>conditions)</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Rows in file: </span><span class="sc">{</span>metadata<span class="sc">.</span>num_rows<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Rows read: </span><span class="sc">{</span><span class="bu">len</span>(petr_23)<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows in file: 575427
+Rows read: 8470</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>The value must have the same data type as the column
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>spill_date</code> is a column with dates, so we compare it with a date: <code>pd.Timestamp('2023-01-01')</code>. Comparing it with the string <code>'2023-01-01'</code> raises an error. This is different from selecting rows in a data frame, where <code>pandas</code> converts the string to a date for us.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Check-in
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Verify the result. Use the <code>spills</code> data frame to select the petroleum spills from 2023 and check that you get the same number of rows as in <code>petr_23</code>.</p>
+</div>
+</div>
+<p>How can rows be skipped inside a file? A big Parquet file is divided into <strong>row groups</strong>, each with part of the rows, and the footer stores the smallest and the largest value of each column in each row group. With this information, the row groups that can’t have any of the rows we asked for are not read. This saves the most when the rows in the file are sorted by the column in the condition, as in the figure below:</p>
+<p><a href="../../../book/images/lesson-19/row-groups.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4"><img src="../../../book/images/lesson-19/row-groups.png" class="img-fluid" alt="A big Parquet file with its rows sorted by date. It has three row groups and a footer that stores the smallest and largest value of each column for every row group. To get the rows with spill_date from 2023 onwards, the two row groups whose dates end before 2023 are skipped. Only the third row group is read, and then its rows before 2023 are dropped."></a></p>
+<p>Our spills file is small and has a single row group, which you can check with <code>metadata.num_row_groups</code>. So in our case no rows are skipped inside the file: the columns are read and then the rows that satisfy the conditions are kept. Skipping row groups makes a difference with bigger files.</p>
+<p>We can use <code>columns</code> and <code>filters</code> together. The columns in the conditions don’t need to be among the columns we read:</p>
+<div id="58165e9c" class="cell" data-execution_count="22">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co"># County and date of spills in the oxygenates material family</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>oxygenates <span class="op">=</span> pd.read_parquet(fp_parquet,</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>                             columns<span class="op">=</span>[<span class="st">'county'</span>, <span class="st">'spill_date'</span>],</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>                             filters<span class="op">=</span>[(<span class="st">'material_family'</span>, <span class="st">'=='</span>, <span class="st">'Oxygenates'</span>)])</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>oxygenates.head(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="22">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">county</th>
+<th data-quarto-table-cell-role="th">spill_date</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>Fulton</td>
+<td>2004-05-03</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>New York</td>
+<td>1999-06-04</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>Queens</td>
+<td>1996-10-15</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>With our file the whole table fits in memory, so selecting while reading is a convenience. With a dataset that is bigger than our computer’s memory, or one stored in the cloud, reading only the columns and rows we need is what makes it possible to work with the data at all.</p>
+</section>
+</section>
+<section id="geoparquet" class="level2">
+<h2 class="anchored" data-anchor-id="geoparquet">GeoParquet</h2>
+<p><a href="https://geoparquet.org/"><strong>GeoParquet</strong></a> is an open specification for storing vector data in Parquet files, which is being developed as an Open Geospatial Consortium (OGC) standard <span class="citation" data-cites="geoparquet"><a href="#ref-geoparquet" role="doc-biblioref">[5]</a></span>. A GeoParquet file is a Parquet file where one of the columns holds the geometries and the file’s metadata includes the CRS. Everything we have seen about Parquet files still applies.</p>
+<p>In the <a href="../../../book/chapters/lesson-9-vector-data.html">lesson about vector data formats</a> we saw that a shapefile is a collection of several files. The figure below shows where the geometries, the other columns and the CRS are stored in each format. Matching colors mark the same information:</p>
+<p><a href="../../../book/images/lesson-19/shapefile-vs-geoparquet.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5"><img src="../../../book/images/lesson-19/shapefile-vs-geoparquet.png" class="img-fluid" alt="A shapefile is several files: .shp with the geometries, .dbf with the table of the other columns, .prj with the CRS, .shx with an index of the geometries and .cpg with the text encoding. A GeoParquet file is one file with the columns statefp, name, aland and more, a geometry column, and a footer with the column names, data types and CRS."></a></p>
+<p>Let’s import the counties shapefile:</p>
+<div id="5c627860" class="cell" data-execution_count="23">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Import the US counties shapefile</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>fp_shp <span class="op">=</span> os.path.join(<span class="st">'data'</span>, <span class="st">'tl_2026_us_county'</span>, <span class="st">'tl_2026_us_county.shp'</span>)</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>counties <span class="op">=</span> gpd.read_file(fp_shp)</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Simplify column names</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>counties.columns <span class="op">=</span> counties.columns.<span class="bu">str</span>.lower()</span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"CRS: </span><span class="sc">{</span>counties<span class="sc">.</span>crs<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>counties.head(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>CRS: EPSG:4269</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="23">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">statefp</th>
+<th data-quarto-table-cell-role="th">countyfp</th>
+<th data-quarto-table-cell-role="th">countyns</th>
+<th data-quarto-table-cell-role="th">geoid</th>
+<th data-quarto-table-cell-role="th">geoidfq</th>
+<th data-quarto-table-cell-role="th">name</th>
+<th data-quarto-table-cell-role="th">namelsad</th>
+<th data-quarto-table-cell-role="th">lsad</th>
+<th data-quarto-table-cell-role="th">classfp</th>
+<th data-quarto-table-cell-role="th">mtfcc</th>
+<th data-quarto-table-cell-role="th">csafp</th>
+<th data-quarto-table-cell-role="th">cbsafp</th>
+<th data-quarto-table-cell-role="th">metdivfp</th>
+<th data-quarto-table-cell-role="th">funcstat</th>
+<th data-quarto-table-cell-role="th">aland</th>
+<th data-quarto-table-cell-role="th">awater</th>
+<th data-quarto-table-cell-role="th">intptlat</th>
+<th data-quarto-table-cell-role="th">intptlon</th>
+<th data-quarto-table-cell-role="th">geometry</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>12</td>
+<td>009</td>
+<td>00295749</td>
+<td>12009</td>
+<td>0500000US12009</td>
+<td>Brevard</td>
+<td>Brevard County</td>
+<td>06</td>
+<td>H1</td>
+<td>G4020</td>
+<td>None</td>
+<td>37340</td>
+<td>None</td>
+<td>A</td>
+<td>2628767922</td>
+<td>1403935652</td>
+<td>+28.2983112</td>
+<td>-080.7003334</td>
+<td>POLYGON ((-80.98725 28.61300, -80.98674 28.613...</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>06</td>
+<td>055</td>
+<td>00277292</td>
+<td>06055</td>
+<td>0500000US06055</td>
+<td>Napa</td>
+<td>Napa County</td>
+<td>06</td>
+<td>H1</td>
+<td>G4020</td>
+<td>488</td>
+<td>34900</td>
+<td>None</td>
+<td>A</td>
+<td>1947608455</td>
+<td>104442639</td>
+<td>+38.5073502</td>
+<td>-122.3259960</td>
+<td>POLYGON ((-122.10363 38.51216, -122.10365 38.5...</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>18</td>
+<td>065</td>
+<td>00450359</td>
+<td>18065</td>
+<td>0500000US18065</td>
+<td>Henry</td>
+<td>Henry County</td>
+<td>06</td>
+<td>H1</td>
+<td>G4020</td>
+<td>294</td>
+<td>35220</td>
+<td>None</td>
+<td>A</td>
+<td>1014957933</td>
+<td>7652087</td>
+<td>+39.9252934</td>
+<td>-085.3991588</td>
+<td>POLYGON ((-85.31955 39.78736, -85.32016 39.787...</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<section id="write-and-read-a-geoparquet-file" class="level3">
+<h3 class="anchored" data-anchor-id="write-and-read-a-geoparquet-file">Write and read a GeoParquet file</h3>
+<p>A <code>geopandas.GeoDataFrame</code> also has a <a href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.to_parquet.html"><code>to_parquet()</code> method</a>, which saves it as a GeoParquet file:</p>
+<div id="79a3aad5" class="cell" data-execution_count="24">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Save the counties as a GeoParquet file</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>fp_geoparquet <span class="op">=</span> os.path.join(<span class="st">'data'</span>, <span class="st">'counties.parquet'</span>)</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>counties.to_parquet(fp_geoparquet)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>To read the file we use the <a href="https://geopandas.org/en/stable/docs/reference/api/geopandas.read_parquet.html"><code>gpd.read_parquet()</code> function</a>:</p>
+<div id="790f5fa6" class="cell" data-execution_count="25">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>counties_from_parquet <span class="op">=</span> gpd.read_parquet(fp_geoparquet)</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Type: </span><span class="sc">{</span><span class="bu">type</span>(counties_from_parquet)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Same CRS as the data we saved: </span><span class="sc">{</span>counties_from_parquet<span class="sc">.</span>crs <span class="op">==</span> counties<span class="sc">.</span>crs<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Same data as the data we saved: </span><span class="sc">{</span>counties_from_parquet<span class="sc">.</span>equals(counties)<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Type: &lt;class 'geopandas.geodataframe.GeoDataFrame'&gt;
+Same CRS as the data we saved: True
+Same data as the data we saved: True</code></pre>
+</div>
+</div>
+<p>We get back a geodataframe with the same data and the same CRS.</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Use <code>gpd.read_parquet()</code> for GeoParquet files
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>pd.read_parquet()</code> can also open a GeoParquet file, but it returns a <code>pandas.DataFrame</code> where the geometry column is not a column of geometries and the CRS is missing. To get a <code>geopandas.GeoDataFrame</code>, read the file with <code>gpd.read_parquet()</code>.</p>
+</div>
+</div>
+</section>
+<section id="file-size-1" class="level3">
+<h3 class="anchored" data-anchor-id="file-size-1">File size</h3>
+<p>Let’s compare the size of the shapefile with the size of the GeoParquet file. A shapefile is a collection of several files, so to get its size we add up the sizes of all the files in its folder. The <code>os.listdir()</code> function returns a list with the names of the files in a folder:</p>
+<div id="818dc9f2" class="cell" data-execution_count="26">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Add the sizes of all the files in the shapefile's folder</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>shp_folder <span class="op">=</span> os.path.join(<span class="st">'data'</span>, <span class="st">'tl_2026_us_county'</span>)</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>shp_size <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="bu">file</span> <span class="kw">in</span> os.listdir(shp_folder):</span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>    shp_size <span class="op">=</span> shp_size <span class="op">+</span> os.path.getsize(os.path.join(shp_folder, <span class="bu">file</span>))</span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a>shp_size <span class="op">=</span> shp_size <span class="op">/</span> <span class="dv">1000</span><span class="op">**</span><span class="dv">2</span></span>
+<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a>geoparquet_size <span class="op">=</span> os.path.getsize(fp_geoparquet) <span class="op">/</span> <span class="dv">1000</span><span class="op">**</span><span class="dv">2</span></span>
+<span id="cb38-10"><a href="#cb38-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-11"><a href="#cb38-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Shapefile: </span><span class="sc">{</span>shp_size<span class="sc">:.1f}</span><span class="ss"> MB"</span>)</span>
+<span id="cb38-12"><a href="#cb38-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"GeoParquet file: </span><span class="sc">{</span>geoparquet_size<span class="sc">:.1f}</span><span class="ss"> MB"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Shapefile: 133.5 MB
+GeoParquet file: 126.1 MB</code></pre>
+</div>
+</div>
+<p>This time the two sizes are almost the same! Nearly all the space in this dataset is taken by the coordinates of the county boundaries. These are numbers with many digits that don’t repeat, so they are not compressed much.</p>
+<p>How much smaller a Parquet file is depends on the data, so we should measure it instead of assuming it.</p>
+</section>
+<section id="select-columns-and-rows" class="level3">
+<h3 class="anchored" data-anchor-id="select-columns-and-rows">Select columns and rows</h3>
+<p><code>gpd.read_parquet()</code> also accepts the <code>columns</code> and <code>filters</code> parameters. When we use <code>columns</code>, the geometry column must be in the list. Let’s read only the name, land area and geometry of the counties in New York State, which has state code 36. The <code>statefp</code> column is stored as strings, so in the condition we compare it with the string <code>'36'</code>:</p>
+<div id="45cf8784" class="cell" data-execution_count="27">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Read three columns of the NY counties</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>ny_counties <span class="op">=</span> gpd.read_parquet(fp_geoparquet,</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>                               columns<span class="op">=</span>[<span class="st">'name'</span>, <span class="st">'aland'</span>, <span class="st">'geometry'</span>],</span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>                               filters<span class="op">=</span>[(<span class="st">'statefp'</span>, <span class="st">'=='</span>, <span class="st">'36'</span>)])</span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Counties in the file: </span><span class="sc">{</span><span class="bu">len</span>(counties)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Counties read: </span><span class="sc">{</span><span class="bu">len</span>(ny_counties)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a>ny_counties.head(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Counties in the file: 3235
+Counties read: 62</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="27">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">name</th>
+<th data-quarto-table-cell-role="th">aland</th>
+<th data-quarto-table-cell-role="th">geometry</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>Erie</td>
+<td>2700743371</td>
+<td>POLYGON ((-78.77760 42.46188, -78.77756 42.461...</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>Niagara</td>
+<td>1352876142</td>
+<td>POLYGON ((-78.49165 43.08396, -78.49179 43.084...</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>Jefferson</td>
+<td>3283928401</td>
+<td>POLYGON ((-75.90417 43.69796, -75.90437 43.697...</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="ae3a1786" class="cell" data-execution_count="28">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>ny_counties.plot()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><a href="lesson-19-parquet_files/figure-html/cell-29-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6"><img src="lesson-19-parquet_files/figure-html/cell-29-output-1.png" class="img-fluid figure-img"></a></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="column-names" class="level3">
+<h3 class="anchored" data-anchor-id="column-names">Column names</h3>
+<p>We also saw that a shapefile cuts column names to 10 characters. Let’s see what this looks like. The <code>aland</code> column has the land area of each county in square meters. We add a column with the land area in square kilometers:</p>
+<div id="214e8265" class="cell" data-execution_count="29">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>ny_counties[<span class="st">'land_area_km2'</span>] <span class="op">=</span> ny_counties[<span class="st">'aland'</span>] <span class="op">/</span> <span class="dv">1000</span><span class="op">**</span><span class="dv">2</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>ny_counties.columns</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="29">
+<pre><code>Index(['name', 'aland', 'geometry', 'land_area_km2'], dtype='object')</code></pre>
+</div>
+</div>
+<p>Then we save the geodataframe in the two formats. The <a href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.to_file.html"><code>to_file()</code> method</a> saves a geodataframe as a shapefile when the file name ends in <code>.shp</code>:</p>
+<div id="453bc192" class="cell" data-execution_count="30">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Save the NY counties as a shapefile</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>fp_ny_shp <span class="op">=</span> os.path.join(<span class="st">'data'</span>, <span class="st">'ny_counties.shp'</span>)</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>ny_counties.to_file(fp_ny_shp)</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Save the NY counties as a GeoParquet file</span></span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>fp_ny_geoparquet <span class="op">=</span> os.path.join(<span class="st">'data'</span>, <span class="st">'ny_counties.parquet'</span>)</span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>ny_counties.to_parquet(fp_ny_geoparquet)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>/var/folders/4y/svv5420s5y32zxkvwtd0qplr0000gq/T/ipykernel_34061/4290806575.py:3: UserWarning: Column names longer than 10 characters will be truncated when saved to ESRI Shapefile.
+  ny_counties.to_file(fp_ny_shp)</code></pre>
+</div>
+</div>
+<p>Notice the warning about the column names that we got when saving the shapefile. Now let’s read both files and look at their column names:</p>
+<div id="0b8f7a6d" class="cell" data-execution_count="31">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>ny_from_shp <span class="op">=</span> gpd.read_file(fp_ny_shp)</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>ny_from_geoparquet <span class="op">=</span> gpd.read_parquet(fp_ny_geoparquet)</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Original: </span><span class="sc">{</span><span class="bu">list</span>(ny_counties.columns)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"From shapefile: </span><span class="sc">{</span><span class="bu">list</span>(ny_from_shp.columns)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"From GeoParquet: </span><span class="sc">{</span><span class="bu">list</span>(ny_from_geoparquet.columns)<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Original: ['name', 'aland', 'geometry', 'land_area_km2']
+From shapefile: ['name', 'aland', 'land_area_', 'geometry']
+From GeoParquet: ['name', 'aland', 'geometry', 'land_area_km2']</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Check-in
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Which column name changed, and in which file?</li>
+<li>Look at your <code>data</code> folder. How many files were created for <code>ny_counties.shp</code>? How many for <code>ny_counties.parquet</code>?</li>
+</ol>
+</div>
+</div>
+<p>To summarize the differences between the two formats:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Shapefile</th>
+<th>GeoParquet</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Number of files</td>
+<td>several (<code>.shp</code>, <code>.shx</code>, <code>.dbf</code>, <code>.prj</code>, …)</td>
+<td>one</td>
+</tr>
+<tr class="even">
+<td>Column names</td>
+<td>cut to 10 characters</td>
+<td>complete</td>
+</tr>
+<tr class="odd">
+<td>CRS</td>
+<td>in a separate <code>.prj</code> file</td>
+<td>inside the file</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="which-format-should-i-use" class="level2">
+<h2 class="anchored" data-anchor-id="which-format-should-i-use">Which format should I use?</h2>
+<p>In this lesson we saved our clean data in two ways. When we saved it as a CSV file, the data types had to be fixed again after reading the file. When we saved it as a Parquet file, the data came back as we left it, and we could read only the columns and rows we needed. This doesn’t mean Parquet is always the best choice. The right file format depends on what the file is for and who will open it:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="../../../book/images/lesson-19/which-format.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7"><img src="../../../book/images/lesson-19/which-format.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%" alt="Flowchart to choose a file format. If the data has no geometries: use CSV when someone will open the file in a spreadsheet program or a text editor, and Parquet otherwise. If the data has geometries: use GeoParquet when whoever receives the file can open a GeoParquet file, and otherwise a shapefile or the format they ask for."></a></p>
+</figure>
+</div>
+<p>Parquet is also the format to use when tabular data is too big to read whole, since we can read it by parts.</p>
+<p>Parquet and GeoParquet are also common formats for big datasets stored in the cloud. For example, <a href="https://planetarycomputer.microsoft.com/dataset/us-census#Example-Notebook">Microsoft Planetary Computer</a> publishes the US Census data as GeoParquet files <span class="citation" data-cites="overture_maps"><a href="#ref-overture_maps" role="doc-biblioref">[6]</a></span>.</p>
+<p>Parquet files are data files. Just like CSV files and shapefiles, they go in the <code>data</code> directory of your repository and generally should not be committed.</p>
+</section>
+<section id="exercises" class="level2">
+<h2 class="anchored" data-anchor-id="exercises">Exercises</h2>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 1
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Answer the following questions reading only the columns and rows you need from <code>spills.parquet</code>.</p>
+<ol type="1">
+<li><p>How many rows correspond to spills in the <code>'Hazardous Material'</code> material family?</p></li>
+<li><p>Read the <code>county</code> and <code>received_date</code> columns for the spills received on or after January 1, 2026. Which three counties have the most rows?</p></li>
+<li><p>Check your answer to question 1 using the <code>spills</code> data frame.</p></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Exercise 2
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Discuss with a partner. For each situation, which file format would you choose and why?</p>
+<ol type="1">
+<li>You cleaned a table with 200 rows of field observations and need to email it to a collaborator who works with Excel.</li>
+<li>Your final project has one notebook that cleans a large table and a second notebook that makes the plots.</li>
+<li>You need the names and locations of the buildings in one neighborhood, and the full dataset has many columns and covers the whole world.</li>
+<li>A government agency asks you to submit your fire perimeters and their submission form only accepts shapefiles.</li>
+</ol>
+</div>
+</div>
+</section>
+<section id="further-reading" class="level2">
+<h2 class="anchored" data-anchor-id="further-reading">Further reading</h2>
+<ul>
+<li><p><a href="https://pandas.pydata.org/docs/user_guide/io.html#parquet"><code>pandas</code> documentation - Parquet</a></p></li>
+<li><p><a href="https://geopandas.org/en/stable/docs/user_guide/io.html#apache-parquet-and-feather-file-formats"><code>geopandas</code> documentation - Apache Parquet and Feather file formats</a></p></li>
+<li><p><a href="https://parquet.apache.org/docs/">Apache Parquet documentation</a></p></li>
+<li><p><a href="https://geoparquet.org/">GeoParquet</a></p></li>
+</ul>
+
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body" data-entry-spacing="0" role="list">
+<div id="ref-nysdec_spill_incidents_2026" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[1] </div><div class="csl-right-inline">New York State Department of Environmental Conservation, <span>“Spill <span>Incidents</span>.”</span> State of New York Open Data, 2026. Available: <a href="https://data.ny.gov/Energy-Environment/Spill-Incidents/u44d-k5fk">https://data.ny.gov/Energy-Environment/Spill-Incidents/u44d-k5fk</a>. [Accessed: Oct. 30, 2026]</div>
+</div>
+<div id="ref-us_census_bureau_tiger_2026_counties" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[2] </div><div class="csl-right-inline">U.S. Census Bureau, <span>“<span>TIGER</span>/<span>Line</span> <span>Shapefiles</span>: <span>Counties</span> (and equivalent) (2026).”</span> U.S. Census Bureau, 2026. Available: <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2026.html">https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.2026.html</a>. [Accessed: Oct. 30, 2026]</div>
+</div>
+<div id="ref-apache_arrow" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[3] </div><div class="csl-right-inline">Apache Software Foundation, <span>“Apache <span>Arrow</span>: <span>Python</span> (<span>PyArrow</span>).”</span> 2026. Available: <a href="https://arrow.apache.org/docs/python/">https://arrow.apache.org/docs/python/</a>. [Accessed: Nov. 25, 2026]</div>
+</div>
+<div id="ref-apache_parquet" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[4] </div><div class="csl-right-inline">Apache Software Foundation, <span>“Apache <span>Parquet</span>.”</span> 2026. Available: <a href="https://parquet.apache.org/">https://parquet.apache.org/</a>. [Accessed: Nov. 25, 2026]</div>
+</div>
+<div id="ref-geoparquet" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[5] </div><div class="csl-right-inline">GeoParquet contributors, <span>“<span>GeoParquet</span>.”</span> 2026. Available: <a href="https://geoparquet.org/">https://geoparquet.org/</a>. [Accessed: Nov. 25, 2026]</div>
+</div>
+<div id="ref-overture_maps" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[6] </div><div class="csl-right-inline">Overture Maps Foundation, <span>“Overture <span>Maps</span>.”</span> 2026. Available: <a href="https://overturemaps.org/">https://overturemaps.org/</a>. [Accessed: Nov. 25, 2026]</div>
+</div>
+</div></section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>This work is licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC Attribution-NonCommercial 4.0 International (CC BY-NC 4.0) License</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>This website is built with <a href="https://quarto.org/">Quarto</a> and <a href="https://github.com/MEDS-eds-220/MEDS-eds-220-course">GitHub pages</a>.</p>
+</div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

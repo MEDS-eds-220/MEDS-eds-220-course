@@ -4,7 +4,7 @@ toc-title: In this lesson
 lightbox: true
 ---
 
-In assignment 3 we worked with a CSV file with more than half a million rows about spill incidents in New York State. Every time we restarted the notebook we had to read the whole 100 MB file again and repeat the same cleaning steps: simplify the column names and convert the dates. Is there a way to save our cleaned data so that it comes back exactly as we left it? And can we open only the part of a big file that we need? In this lesson we answer these questions with **Parquet**, a file format designed for data analysis, and **GeoParquet**, its geospatial version.
+In [assignment 3](/assignments/assignment3.qmd) we worked with a CSV file with more than half a million rows about spill incidents in New York State. Every time we restarted the notebook we had to read the whole 100 MB file again and repeat the same cleaning steps: simplify the column names and convert the dates. Is there a way to save our cleaned data so that it comes back exactly as we left it? And can we open only the part of a big file that we need? In this lesson we answer these questions with **Parquet**, a file format designed for data analysis, and **GeoParquet**, its geospatial version.
 
 By the end of this lesson, students will be able to:
 
@@ -32,9 +32,11 @@ Copy the following from the `data` directory of your `eds220-hwk3` repository in
 The date at the end of the name of your spills file may be different from the one in these notes, depending on when you downloaded it.
 :::
 
-`pandas` and `geopandas` use the [`pyarrow`](https://arrow.apache.org/docs/python/) package to read and write Parquet files @apache_arrow.
+The `pandas` and `geopandas` packages use the [`pyarrow`](https://arrow.apache.org/docs/python/) package to read and write Parquet files @apache_arrow.
 
 :::{.callout-tip appearance="minimal"}
+## Environment setup
+
 To check whether `pyarrow` is installed in your `eds220-env` environment, run `import pyarrow` in a notebook cell. If you get an error, open a terminal and run:
 
 ```bash
@@ -66,7 +68,7 @@ Parquet files have three properties that we will see in this lesson:
 
 1. **The data types are saved in the file.** A date is read back as a date and a code as a code.
 2. **The files are smaller.** The values within a column are similar to each other, so they can be compressed well.
-3. **We can read part of the file.** Each column is stored separately, so to read three columns out of twenty only those three columns are read.
+3. **We can read part of the file.** Each column is stored separately, so we are able to read only a few columns out of the whole file. 
 
 The main differences between the two formats are:
 
@@ -77,8 +79,6 @@ The main differences between the two formats are:
 | Data types | guessed when reading the file | saved in the file |
 | Reading a few columns | the whole file is read | only those columns are read |
 | Can be opened in a text editor | yes | no |
-
-Parquet is not specific to Python. For example, the `arrow` package reads and writes Parquet files in R.
 
 ## Import and clean the CSV
 
@@ -94,30 +94,35 @@ import matplotlib.pyplot as plt
 import pyarrow.parquet as pq
 ```
 
-Next, we import the spills data and repeat the cleaning from assignment 3: we simplify the column names and convert the three columns with dates from strings to dates.
-
-We also want to know how long it takes to read the file, so we will time it with the `time()` function from the `time` module. `time.time()` returns the current time in seconds. Calling it before and after reading the file and subtracting gives us the seconds it took:
+First, we import the spills data. We also want to know how long it takes to read the file, so we will time it with the `time()` function from the `time` module. `time.time()` returns the current time in seconds. Calling it before and after reading the file and subtracting gives us the seconds it took:
 
 ```{python}
-# Update the file name to match your file
-fp_csv = os.path.join('data', 'Spill_Incidents_20261030.csv')
+fp_csv = os.path.join('data', 'Spill_Incidents_20261129.csv')
 
 # Read the CSV file and time it
 start = time.time()
 spills = pd.read_csv(fp_csv, dtype={'Spill Number': str, 'SWIS Code': str})
 csv_seconds = time.time() - start
+```
 
+Notice the `dtype` parameter for `pd.read_csv`. The spill numbers and the SWIS codes are codes that can start with zeros, like `0107132` and `0301`. With `dtype` we tell `pandas` to read these two columns as strings so the zeros are kept. Let's check how long it too to read in the data:
+
+```{python}
+print(f"Time to read the CSV file: {csv_seconds:.2f} seconds")
+```
+
+Next, we repeat the cleaning from assignment 3: we simplify the column names and convert the three columns with dates from strings to dates.
+
+
+```{python}
 # Simplify column names
 spills.columns = spills.columns.str.lower().str.replace(' ', '_')
 
 # Convert the date columns from strings to dates
 for column in ['spill_date', 'received_date', 'close_date']:
     spills[column] = pd.to_datetime(spills[column])
-
-print(f"Time to read the CSV file: {csv_seconds:.2f} seconds")
 ```
 
-Notice the `dtype` parameter. The spill numbers and the SWIS codes are codes that can start with zeros, like `0107132` and `0301`. With `dtype` we tell `pandas` to read these two columns as strings so the zeros are kept.
 
 These are the data types of our clean data frame:
 
@@ -125,7 +130,7 @@ These are the data types of our clean data frame:
 spills.dtypes
 ```
 
-## Saving to CSV loses information
+## Saving to CSV
 
 Our data is clean now. Suppose we want to save it so we don't have to repeat the cleaning the next time we open the notebook. The `to_csv()` method saves a data frame as a CSV file. With `index=False` the index is not written to the file:
 
@@ -191,7 +196,7 @@ print(f"Time to read the CSV file: {csv_seconds:.2f} seconds")
 print(f"Time to read the Parquet file: {parquet_seconds:.2f} seconds")
 ```
 
-The times change from one computer to another and from one run to the next, and the first time we read a Parquet file in a session can be slower. Run the cell that reads the Parquet file a couple of times before drawing a conclusion.
+The times change from one computer to another and from one run to the next, and the first time we read a Parquet file in a session can be slower. 
 
 :::{.callout-tip}
 ## Check-in
@@ -211,8 +216,15 @@ pd.DataFrame({'clean': spills.dtypes,
 The data frame we read from the Parquet file has the same data types as the one we saved. The dates are dates and the codes are strings. In fact, the two data frames are equal:
 
 ```{python}
-# Check the data we read is the same as the data we saved
+# Check the Parquet data we read is the same as the data we saved
 spills_from_parquet.equals(spills)
+```
+
+Which was not the case for the CSV file:
+
+```{python}
+# Check the CSV data we read is the same as the data we saved
+spills_from_csv.equals(spills)
 ```
 
 ### File size
@@ -241,7 +253,7 @@ A CSV file writes out `Petroleum` in full in every row where it appears. A Parqu
 
 :::{.callout-tip}
 ## Check-in
-A Parquet file is not a text file, so we can't read it in a text editor the way we read a CSV file. When could this be a disadvantage?
+This structure shows that a Parquet file is not a text file, so we can't read it in a text editor the way we read a CSV file. When could this be a disadvantage?
 :::
 
 ```{python}
@@ -274,7 +286,7 @@ pq.read_schema(fp_parquet)
 
 The line after `-- schema metadata --` is extra information `pandas` saved to rebuild the data frame.
 
-This is the same idea we saw in the [STAC lesson](/book/chapters/lesson-16-STAC.qmd#load-data), where `rioxr.open_rasterio()` read the raster's dimensions and CRS without loading its values. For a file with many gigabytes of data, checking the schema first tells us which columns we need before reading any of them.
+For a file with many gigabytes of data, checking the schema first tells us which columns we need before reading any of them.
 
 ### Select columns
 
@@ -318,7 +330,7 @@ print(f"Rows read: {len(petr_23)}")
 
 :::{.callout-tip}
 ## Check-in
-Verify the result. Use the `spills` data frame to select the petroleum spills from 2023 the way you did in assignment 3, and check that you get the same number of rows as in `petr_23`.
+Verify the result. Use the `spills` data frame to select the petroleum spills from 2023 and check that you get the same number of rows as in `petr_23`.
 :::
 
 ```{python}
@@ -357,7 +369,7 @@ In the [lesson about vector data formats](/book/chapters/lesson-9-vector-data.qm
 
 ![](/book/images/lesson-19/shapefile-vs-geoparquet.png){fig-alt="A shapefile is several files: .shp with the geometries, .dbf with the table of the other columns, .prj with the CRS, .shx with an index of the geometries and .cpg with the text encoding. A GeoParquet file is one file with the columns statefp, name, aland and more, a geometry column, and a footer with the column names, data types and CRS."}
 
-Let's import the counties shapefile from assignment 3:
+Let's import the counties shapefile:
 
 ```{python}
 # Import the US counties shapefile
@@ -419,7 +431,7 @@ print(f"GeoParquet file: {geoparquet_size:.1f} MB")
 
 This time the two sizes are almost the same! Nearly all the space in this dataset is taken by the coordinates of the county boundaries. These are numbers with many digits that don't repeat, so they are not compressed much.
 
-How much smaller a Parquet file is depends on the data, so we should measure it instead of assuming it. For the counties, the reasons to choose GeoParquet are different ones, as we will see next.
+How much smaller a Parquet file is depends on the data, so we should measure it instead of assuming it. 
 
 ### Select columns and rows
 
@@ -501,19 +513,15 @@ To summarize the differences between the two formats:
 
 ## Which format should I use?
 
-In this lesson we saved our clean data in two ways. When we saved it as a CSV file, the data types had to be fixed again after reading the file. When we saved it as a Parquet file, the data came back as we left it, and we could read only the columns and rows we needed:
-
-![](/book/images/lesson-19/workflow.png){fig-alt="Two workflows. Saving the clean data as a CSV file: raw data, clean, clean data as CSV, read with the data types guessed and fixed again, analysis. The reading and fixing step is repeated in every notebook or script that reads the file. Saving the clean data as a Parquet file: raw data, clean, clean data as Parquet, read with the same data types and only the columns and rows needed, analysis."}
-
-This doesn't mean Parquet is always the best choice. The right file format depends on what the file is for and who will open it:
+In this lesson we saved our clean data in two ways. When we saved it as a CSV file, the data types had to be fixed again after reading the file. When we saved it as a Parquet file, the data came back as we left it, and we could read only the columns and rows we needed. This doesn't mean Parquet is always the best choice. The right file format depends on what the file is for and who will open it:
 
 ![](/book/images/lesson-19/which-format.png){width="85%" fig-align="center" fig-alt="Flowchart to choose a file format. If the data has no geometries: use CSV when someone will open the file in a spreadsheet program or a text editor, and Parquet otherwise. If the data has geometries: use GeoParquet when whoever receives the file can open a GeoParquet file, and otherwise a shapefile or the format they ask for."}
 
-Parquet is also the format to use when a table is too big to read whole, since we can read it by parts.
+Parquet is also the format to use when tabular data is too big to read whole, since we can read it by parts.
 
-Parquet and GeoParquet are also common formats for big datasets stored in the cloud. For example, [Overture Maps](https://overturemaps.org/) publishes its global datasets of buildings, roads and places as GeoParquet files @overture_maps.
+Parquet and GeoParquet are also common formats for big datasets stored in the cloud. For example, [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/dataset/us-census#Example-Notebook) publishes the US Census data as GeoParquet files @overture_maps.
 
-Parquet files are data files. Just like CSV files and shapefiles, they go in the `data` directory of your repository and should not be committed.
+Parquet files are data files. Just like CSV files and shapefiles, they go in the `data` directory of your repository and generally should not be committed.
 
 ## Exercises
 
