@@ -22,7 +22,10 @@ With your partner, decide which one of you will be Partner 1 and Partner 2. Then
 
 ### **Partner 1:**
 
-1. Create a new GitHub repository titled `arctic-map-branching`. Add a README, a Python gitignore, and an MIT License.
+1. Create your own copy of the [`arctic-map-branching-template` repository]({{< var ds10-template-repo >}}). This is a *template repository*: it already has the notebook `arctic-map-exploration.ipynb`, the script `arctic_map.py`, a README, a Python gitignore, and an MIT License.
+    - On the template's GitHub page, click **Use this template** > **Create a new repository**.
+    - Select your GitHub account as the owner and name the repository `arctic-map-branching`.
+    - Click **Create repository**.
 
 2. Add your partner as a collaborator on your remote repository.
     - In your remote repo, navigate to **Settings**.
@@ -31,24 +34,15 @@ With your partner, decide which one of you will be Partner 1 and Partner 2. Then
 
 3. Clone your new repository in your EDS 220 folder.
 
-4. Download the notebook `arctic-map-exploration.ipynb` and the script `arctic_map.py` from the [course's student-notebooks repository]({{< var shared-notebooks-folder >}}) and move them inside your `arctic-map-branching` directory.
-
-5. Use the terminal to commit and push these files to your remote repository.
-
 ### **Partner 2:**
 
-No setup right now!
+1. Check your email for the invitation to the `arctic-map-branching` repository your partner added you as a collaborator to. Accept the invitation.
+
+2. Clone the `arctic-map-branching` repository in your EDS 220 folder.
 
 ### Get started
 
-Complete exercises 1 to 4 together on Partner #1's computer. Don't worry, Partner #2, since you are a collaborator, you have access to this repository like it is your own!
-:::
-
-## General directions
-
-:::{.callout-tip appearance="minimal"}
-- Add comments as appropriate along your code following the course commenting standards.
-- Commit every time you finish a major step. **Remember to write informative commits in the imperative mood.**
+Complete exercises 1 to 3 together on Partner #1's computer. Don't worry, Partner #2, since you are a collaborator, you have access to this repository like it is your own!
 :::
 
 ## About the data
@@ -65,27 +59,23 @@ The third dataset is a CSV file with the country codes and names of the countrie
 The notebook and the script read all three datasets directly from their URLs, so you don't need to download any data.
 :::
 
-## 1. Read the notebook
+## 1. Read, predict, and run the notebook
 
 The `arctic-map-exploration.ipynb` notebook explores how to make a map of the number of Arctic communities per country, showing only the region the data covers. The notebook is written as exploration: it has no explanations and no comments.
 
-**Do not run the notebook yet!**
+Go through the notebook one cell at a time. **Don't run a cell until you have made your prediction!** For each cell:
 
-a. Read each cell together and add comments explaining what the code does. Look up any function or method you haven't seen before in its documentation.
+a. Read the code together and add comments explaining what it does. Look up any function or method you haven't seen before in its documentation.
 
-b. Below each code cell, add a markdown cell with your prediction of its output. Will it print something? Return a data frame? Make a plot? What do you expect it to look like?
+b. Below the cell, add a markdown cell with your prediction of its output. Will it print something? Return a data frame? Make a plot? What do you expect it to look like?
 
-## 2. Run the notebook
-
-a. Run the notebook cell by cell. Compare each output with your prediction. Where were your predictions off? Update your comments if you misunderstood what a cell does.
-
-b. Include any takeaways from the final map in a markdown cell at the end of the notebook.
+c. Run the cell and compare its output with your prediction. If your prediction was off, update your comments.
 
 <p style="text-align: center;">
 **Commit and push your annotated notebook to your remote repository!**
 </p>
 
-## 3. Find the steps needed for the final map
+## 2. Find the steps needed for the final map
 
 Not every cell in the notebook is needed to make the final map. Some cells check the data or show intermediate results.
 
@@ -93,18 +83,16 @@ a. In a markdown cell at the end of the notebook, list the cells that are needed
 
 b. For the cells that are *not* needed, write down what they were for. Was it useful to run them anyway?
 
-c. Using your list, write high-level steps (in words, no code) to go from the raw data to the final map.
-
 :::{.callout-tip icon=true}
 # Comprehension check
 If you wanted to remake the map next year with an updated communities dataset, which cells would you need to run? How would you make sure you didn't skip one?
 :::
 
-## 4. Run the script
+## 3. Run the script
 
 The `arctic_map.py` script has only the code needed to make the final map. A script runs from top to bottom with a single command.
 
-a. Open `arctic_map.py`. Compare it with your list and high-level steps from exercise 3:
+a. Open `arctic_map.py`. Compare it with your list from exercise 2:
 
 - Which notebook cells made it into the script?
 - What is in the script that is not in the notebook? Look at the top of the file and at the last lines.
@@ -140,83 +128,29 @@ c. Add the map to your repository: commit and push `arctic_map.png`.
 **From now on you will make all changes in the script, not in the notebook.**
 </p>
 
-## 5. Branching
+## 4. Branching
 
-It's time to practice some branching! Creating branches on GitHub encourages collaboration on GitHub repos without all the merge conflicts. A branch gives you an isolated environment to make changes without immediately affecting the `main` branch.
+It's time to practice some branching! A branch gives you an isolated environment to make changes without immediately affecting the `main` branch. This lets several people work on the same code *at the same time* without overwriting each other's work.
 
-### Partner 2 tasks
+In this exercise both partners will change the script at the same time, each on their own branch, and then review and merge each other's changes:
 
-1. Check your email for the invitation to the `arctic-map-branching` repository your partner added you as a collaborator to. Accept the invitation.
+| | Partner 1 | Partner 2 |
+|------|------|------|
+| Branch | `partner1-branch` | `partner2-branch` |
+| Change | Color and size of the community points, and the caption (section **5. Make the map**) | Colormap of the countries (section **Settings**) |
 
-2. Clone the `arctic-map-branching` repository to your workbench.
+From now on, **each partner works on their own computer**.
 
-3. Create a new branch to make edits on with the following command in the terminal. This command is creating a new branch and calling it `partner2-branch`. Be sure to update "partner2" with Partner #2's name.
+### Both partners: create your branch
 
-```default
-git checkout -b partner2-branch
-```
-
-4. Double check that you are on your new branch. Run the following code in the terminal. If it returns an asterisk (*) next to your new branch name, you are on your new branch!
-
-```default
-git branch
-```
-
-The output should look something like this:
+1. In the workbench terminal, navigate to your `arctic-map-branching` directory. Make sure you are on the `main` branch and have the latest changes:
 
 ```default
-* partner2-branch
-main
+git checkout main
+git pull
 ```
 
-5. Set the upstream remote branch
-
-Before pushing, you need to set the upstream branch. This sets up a tracking relationship between your local branch and your remote branch. You will only need to set this up once for each individual branch you make.
-
-```default
-git push --set-upstream origin partner2-branch
-```
-
-6. Make the following changes on your new branch:
-
-- In the **Settings** section at the top of `arctic_map.py`, change the value of `CMAP` to a different sequential colormap from the [matplotlib colormaps](https://matplotlib.org/stable/users/explain/colors/colormaps.html#sequential).
-
-- Activate `eds220-env` in your terminal and run the script to update `arctic_map.png`. Open the map to check your change.
-
-7. Push your changes!
-
-Commit both `arctic_map.py` and `arctic_map.png`. Run `git pull` to make sure you have the most up to date remote changes. Then run `git push`.
-
-:::{.callout-tip icon=true}
-# Comprehension check
-Where did you just push your changes to? Where do you need to go to check the changes you just made on your remote repository?
-:::
-
-### Create a pull request!
-
-You now have a branch called `main` that has the original map. You also have a branch called `partner2-branch` that has the map with a new colormap. We want to merge the changes from this `partner2-branch` into our main branch. To do so, we will create a pull request.
-
-1. Navigate to the remote repository on github.com
-2. Click on the pull request icon
-3. Click "New Pull Request"
-4. In the compare changes tab, merge your branch into the main branch
-
-![](../discussion-sections/images/pull_request.png)
-
-5. Click "Create Pull Request"
-6. Go to the "Files changed" tab. Look at the change in `arctic_map.py`: GitHub shows the line that was removed in red and the line that was added in green. For `arctic_map.png`, GitHub shows the old and the new map side by side.
-7. GitHub will compare your branch with main and make sure there are no conflicts. If there are no conflicts, a "Merge pull request" option will appear. Click on this.
-8. Write a commit message that encompasses the changes you are merging into the main branch
-9. Finally, click "Confirm merge". You have just merged your branch into main!
-
-
-### Partner 1 tasks
-
-Partner 1 will now follow a similar sequence of tasks, with a very important addition. The remote repository now contains changes from your partner that you do not have locally. You need to do a `git pull` to avoid merge conflicts.
-
-1. In the workbench terminal, run `git pull` to make sure you have all changes that your partner made locally. Open `arctic_map.png` to see the map with your partner's new colormap.
-
-2. Create a new branch to make edits on with the following command in the workbench terminal. This command is creating a new branch and calling it `partner1-branch`. Be sure to update "partner1" with Partner #1's name.
+2. Create a new branch to make edits on with the following command. This command is creating a new branch and calling it `partner1-branch` (or `partner2-branch`). Be sure to update "partner1" or "partner2" with your name.
 
 ```default
 git checkout -b partner1-branch
@@ -243,27 +177,39 @@ Before pushing, you need to set the upstream branch. This sets up a tracking rel
 git push --set-upstream origin partner1-branch
 ```
 
-5. Make the following changes on your new branch:
+### Both partners: make your change
 
-- In the **5. Make the map** section of `arctic_map.py`, change the color and size of the community points so they stand out against your partner's colormap. You can find color names in the [matplotlib named colors](https://matplotlib.org/stable/gallery/color/named_colors.html).
+1. Make your change in `arctic_map.py`:
 
-- The caption says the communities are "shown as orange points". Update it to match your new color.
+- **Partner 1:** In the **5. Make the map** section, change the color and size of the community points so they stand out against the countries. You can find color names in the [matplotlib named colors](https://matplotlib.org/stable/gallery/color/named_colors.html). The caption says the communities are "shown as orange points": update it to match your new color.
 
-- Activate `eds220-env` in your terminal and run the script to update `arctic_map.png`. Open the map to check your changes.
+- **Partner 2:** In the **Settings** section at the top, change the value of `CMAP` to a different sequential colormap from the [matplotlib colormaps](https://matplotlib.org/stable/users/explain/colors/colormaps.html#sequential).
 
-6. Push your changes!
+2. Activate `eds220-env` in your terminal and run the script. Open `arctic_map.png` to check your change.
 
-Commit both `arctic_map.py` and `arctic_map.png`. Run `git pull` to make sure you have the most up to date remote changes. Then run `git push`.
+3. **Don't commit the map on your branch.** Discard the changes to it with:
+
+```default
+git restore arctic_map.png
+```
+
+:::{.callout-note}
+## Why not commit the map?
+Both of you are changing the map at the same time. Git can combine changes to different lines of a text file like `arctic_map.py`, but it can't combine two versions of an image. If you both committed `arctic_map.png`, the second pull request would have a merge conflict. We don't need to commit it anyway: the map is an *output* of the script, so once both changes are in `main` we can make it again by running the script.
+:::
+
+4. Run `git status`. Only `arctic_map.py` should be listed as modified.
+
+5. Commit `arctic_map.py` with an informative message and push your changes with `git push`.
 
 :::{.callout-tip icon=true}
 # Comprehension check
 Where did you just push your changes to? Where do you need to go to check the changes you just made on your remote repository?
 :::
 
+### Both partners: create a pull request!
 
-### Create a pull request!
-
-You now have a branch called `main` that has the map with Partner #2's colormap. You also have a branch called `partner1-branch` that also has the new colors for the community points. We want to merge the changes from this `partner1-branch` into our main branch. To do so, we will create a pull request.
+You now have three branches: `main`, with the original script, and one branch for each of your changes. We want to merge the changes from both branches into `main`. To do so, each of you will create a pull request.
 
 1. Navigate to the remote repository on github.com
 2. Click on the pull request icon
@@ -273,7 +219,41 @@ You now have a branch called `main` that has the map with Partner #2's colormap.
 ![](../discussion-sections/images/pull_request.png)
 
 5. Click "Create Pull Request"
-6. Go to the "Files changed" tab and look at the changes in `arctic_map.py` and `arctic_map.png`.
-7. GitHub will compare your branch with main and make sure there are no conflicts. If there are no conflicts, a "Merge pull request" option will appear. Click on this.
-8. Write a commit message that encompasses the changes you are merging into the main branch
-9. Finally, click "Confirm merge". You have just merged your branch into main!
+
+**Don't merge your own pull request!** Your partner will review it first.
+
+### Both partners: review your partner's pull request
+
+1. Open your partner's pull request and go to the "Files changed" tab. GitHub shows the lines that were removed in red and the lines that were added in green.
+2. Click "Review changes", write a short comment about the change, select "Approve", and click "Submit review".
+3. Go back to the "Conversation" tab. GitHub will compare the branch with main and make sure there are no conflicts. If there are no conflicts, a "Merge pull request" option will appear. Click on this.
+4. Write a commit message that encompasses the changes you are merging into the main branch
+5. Finally, click "Confirm merge". You have just merged your partner's branch into main!
+
+:::{.callout-tip icon=true}
+# Comprehension check
+Whichever pull request was merged second was created *before* the first one was merged, so its branch doesn't have your partner's change. Why could GitHub still merge it without a conflict? What do you think would have happened if you had both changed the same line?
+:::
+
+### Update the map
+
+`main` now has both changes to the script, but `arctic_map.png` is still the original map.
+
+**Partner 1:**
+
+1. Switch to `main` and get the merged changes:
+
+```default
+git checkout main
+git pull
+```
+
+2. Activate `eds220-env` and run the script. Open `arctic_map.png`: it should have both of your changes.
+3. Commit and push `arctic_map.png`.
+
+**Partner 2:** Once your partner has pushed the new map, switch to `main` and run `git pull` to get it.
+
+:::{.callout-tip icon=true}
+# Comprehension check
+Neither of you made this map on your branch, but it has both changes. Why could we get it just by running the script? Do your two changes work well together on the map?
+:::
