@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Arctic regions geospatial wrangling – EDS 220 - Working with Environmental Datasets</title>
+<title>From exploratory notebook to script – EDS 220 - Working with Environmental Datasets</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -22,6 +22,41 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 /* CSS for citations */
 div.csl-bib-body { }
@@ -249,12 +284,9 @@ div.csl-indent {
   <li><a href="#setup" id="toc-setup" class="nav-link active" data-scroll-target="#setup">Setup</a></li>
   <li><a href="#general-directions" id="toc-general-directions" class="nav-link" data-scroll-target="#general-directions">General directions</a></li>
   <li><a href="#about-the-data" id="toc-about-the-data" class="nav-link" data-scroll-target="#about-the-data">About the data</a></li>
-  <li><a href="#data-loading-and-exploration" id="toc-data-loading-and-exploration" class="nav-link" data-scroll-target="#data-loading-and-exploration">1. Data loading and exploration</a></li>
-  <li><a href="#brainstorm" id="toc-brainstorm" class="nav-link" data-scroll-target="#brainstorm">2. Brainstorm</a></li>
-  <li><a href="#check-geometry-types" id="toc-check-geometry-types" class="nav-link" data-scroll-target="#check-geometry-types">2. Check geometry types</a></li>
-  <li><a href="#explode-polygons" id="toc-explode-polygons" class="nav-link" data-scroll-target="#explode-polygons">3. Explode polygons</a></li>
-  <li><a href="#compute-minimum-y-coordinate-for-polygons" id="toc-compute-minimum-y-coordinate-for-polygons" class="nav-link" data-scroll-target="#compute-minimum-y-coordinate-for-polygons">4. Compute minimum y-coordinate for polygons</a></li>
-  <li><a href="#filter-update-crs-and-reproduce-map" id="toc-filter-update-crs-and-reproduce-map" class="nav-link" data-scroll-target="#filter-update-crs-and-reproduce-map">5. Filter, update CRS, and reproduce map</a></li>
+  <li><a href="#read-predict-and-run-the-notebook" id="toc-read-predict-and-run-the-notebook" class="nav-link" data-scroll-target="#read-predict-and-run-the-notebook">1. Read, predict, and run the notebook</a></li>
+  <li><a href="#run-the-script" id="toc-run-the-script" class="nav-link" data-scroll-target="#run-the-script">2. Run the script</a></li>
+  <li><a href="#from-your-own-notebook-to-a-script" id="toc-from-your-own-notebook-to-a-script" class="nav-link" data-scroll-target="#from-your-own-notebook-to-a-script">3. From your own notebook to a script</a></li>
   </ul>
 </nav>
     </div>
@@ -263,7 +295,7 @@ div.csl-indent {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Arctic regions geospatial wrangling</h1>
+<h1 class="title">From exploratory notebook to script</h1>
 <p class="subtitle lead">Week 6 - Discussion section</p>
 </div>
 
@@ -281,13 +313,13 @@ div.csl-indent {
 </header>
 
 
-<p>In this discussion section you will wrangle geospatial data about Arctic communities. <!--
- and:
-
-- Breaking down a question into accessible data wrangling steps
-- Importing and plotting differnt types of geospatial data
-- Finding additional guidance online to carry out your data wrangling plans 
---></p>
+<p>So far you have written all your code in Python notebooks. Notebooks are great for exploring data: we run code step by step, check intermediate results, and try things out. But once we know how to get a final result, like a map, we usually want code that does <em>only</em> what is needed and that we can run from start to finish with a single command. That is what a <strong>script</strong> is: a plain text file with Python code, usually ending in <code>.py</code>.</p>
+<p>This week you will work with data about Arctic communities. In this discussion section, you will:</p>
+<ul>
+<li>Read code you didn’t write and predict its output</li>
+<li>Run a Python script from the terminal</li>
+<li>Write a small exploratory notebook and turn it into a script</li>
+</ul>
 <section id="setup" class="level2">
 <h2 class="anchored" data-anchor-id="setup">Setup</h2>
 <div class="callout callout-style-simple callout-tip no-icon">
@@ -297,8 +329,16 @@ div.csl-indent {
 </div>
 <div class="callout-body-container">
 <ol type="1">
-<li><p>Create a new Python notebook inside your <code>eds220-discussion-sections</code> directory and rename it to <code>section-6-arctic-communities.ipynb</code>.</p></li>
-<li><p>Use the terminal to push this file to your remote repository.</p></li>
+<li><p>Create your own copy of the <a href="https://github.com/MEDS-eds-220/arctic-map-script-template"><code>arctic-map-script-template</code> repository</a>. This is a <em>template repository</em>: it already has the notebook <code>arctic-map-exploration.ipynb</code>, the script <code>arctic_map.py</code>, a README, and a Python gitignore.</p>
+<ul>
+<li>On the template’s GitHub page, click <strong>Use this template</strong> &gt; <strong>Create a new repository</strong>.</li>
+</ul>
+<p><img src="images/template-repository.png" class="img-fluid"></p>
+<ul>
+<li>Select your GitHub account as the owner and name the repository <code>arctic-map-scripts</code>.</li>
+<li>Click <strong>Create repository</strong>.</li>
+</ul></li>
+<li><p>Clone your new repository in your EDS 220 folder.</p></li>
 </ol>
 </div>
 </div>
@@ -313,9 +353,9 @@ div.csl-indent {
 </div>
 <div class="callout-body-container">
 <ul>
+<li>Work on your own computer. You can discuss your predictions and code with your team.</li>
 <li>Add comments as appropriate along your code following the course commenting standards.</li>
-<li>Include markdown cells in between your code cells to add titles and information to each exercise</li>
-<li>Commit every time you finish a major step. <strong>Remember to write informative commits in the imperative mood.</strong></li>
+<li>Commit every time you finish an exercise. <strong>Remember to write informative commits in the imperative mood.</strong></li>
 </ul>
 </div>
 </div>
@@ -323,94 +363,106 @@ div.csl-indent {
 </section>
 <section id="about-the-data" class="level2">
 <h2 class="anchored" data-anchor-id="about-the-data">About the data</h2>
-<p>Arctic communities hold immense value in traditional knowledge and environmental stewardship, offering unique insights into sustainable practices and ecosystem management in one of the planet’s most extreme environments. For this section you will use a dataset derived from the <a href="https://search.dataone.org/view/doi%3A10.18739%2FA28S4JQ80">list of Arctic communities and their location</a> <span class="citation" data-cites="brook_approximate_2023"><a href="#ref-brook_approximate_2023" role="doc-biblioref">[1]</a></span> created by the <a href="https://www.anthc.org">Alaska Native Tribal Health Consortium</a> and <a href="https://www.naturalearthdata.com/downloads/50m-cultural-vectors/">Natural Earth’s medium-scale cultural boundaries data for countries (1:50m)</a> following the procedure in the <a href="../book/chapters/lesson-12-merge-data/lesson-12-merge-data.html">Reprojecting notes</a>.</p>
+<p>Arctic communities hold immense value in traditional knowledge and environmental stewardship, offering unique insights into sustainable practices and ecosystem management in one of the planet’s most extreme environments.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="../discussion-sections/images/Medium_WW214867.webp" class="img-fluid figure-img" style="width:90.0%"></p>
 <figcaption>Image Source: <a href="https://www.arcticwwf.org/our-priorities/arctic-communities/">Arctic Communities WWF.</a> ©Staffan Widstrand/WWF.</figcaption>
 </figure>
 </div>
-<p>The data is in the <code>arctic_communities.geojson</code> file located in the the <a href="https://drive.google.com/drive/folders/1USqhiMLyN8GE05B8WJmHabviJGnmAsLP?usp=sharing">shared data Google folder</a> for the EDS 220 class. Each geospatial feature in the data represents an Arctic territory with the following attributes:</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Attribute</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>admin</td>
-<td>name of the territory</td>
-</tr>
-<tr class="even">
-<td>country</td>
-<td>two-letter code</td>
-</tr>
-<tr class="odd">
-<td>n_communities</td>
-<td>number of Arctic communities in the territory</td>
-</tr>
-</tbody>
-</table>
+<p>This is the same data we used in the lesson on merging data.</p>
+<p>The first dataset is a <a href="https://search.dataone.org/view/doi%3A10.18739%2FA28S4JQ80">list of Arctic communities and their location</a> <span class="citation" data-cites="brook_approximate_2023"><a href="#ref-brook_approximate_2023" role="doc-biblioref">[1]</a></span> created by the <a href="https://www.anthc.org">Alaska Native Tribal Health Consortium</a>. It includes communities at or above 55°N with at least 10,000 people (500 in Alaska), as of 2022.</p>
+<p>The second dataset is <a href="https://www.naturalearthdata.com/downloads/50m-cultural-vectors/">Natural Earth’s medium-scale cultural boundaries data for countries (1:50m)</a> <span class="citation" data-cites="natural_earth_admin0_50m"><a href="#ref-natural_earth_admin0_50m" role="doc-biblioref">[2]</a></span>.</p>
+<p>The third dataset is a CSV file with the country codes and names of the countries in the Arctic communities dataset, created for the lesson on merging data.</p>
+<p>The notebook and the script read all three datasets directly from their URLs, so you don’t need to download any data.</p>
 </section>
-<section id="data-loading-and-exploration" class="level2">
-<h2 class="anchored" data-anchor-id="data-loading-and-exploration">1. Data loading and exploration</h2>
+<section id="read-predict-and-run-the-notebook" class="level2">
+<h2 class="anchored" data-anchor-id="read-predict-and-run-the-notebook">1. Read, predict, and run the notebook</h2>
+<p>The <code>arctic-map-exploration.ipynb</code> notebook explores how to make a map of the number of Arctic communities per country, showing only the region the data covers. The notebook is written as exploration: it has no explanations and no comments.</p>
+<p>Go through the notebook one cell at a time. <strong>Don’t run a cell until you have made your prediction!</strong> For each cell:</p>
 <ol type="a">
-<li><p>Download the data <code>arctic_communities.geojson</code> from <a href="https://drive.google.com/drive/folders/1USqhiMLyN8GE05B8WJmHabviJGnmAsLP?usp=sharing">Google drive</a> and add it to your <code>data/</code> directory as appropriate.</p></li>
-<li><p>Read in the data into a variable named <code>df</code> and examine it with your team.</p></li>
-</ol>
-</section>
-<section id="brainstorm" class="level2">
-<h2 class="anchored" data-anchor-id="brainstorm">2. Brainstorm</h2>
-<p>The goal of these exercises is to refine the Arctic communities choropleth map created in the <a href="../book/chapters/lesson-12-merge-data/lesson-12-merge-data.html">Reprojecting lesson</a> to restrict the plotting to the Arctic relevant regions:</p>
-<p><img src="../discussion-sections/images/update_arctic_maps.png" class="img-fluid"></p>
-<ol type="a">
-<li><p>Individually, write down high-level steps on how you would explore and wrangle the data to produce the updated map. Do not code anything yet.</p></li>
-<li><p>Discuss your high-level steps with your team. What do you see as potential challenges to implementing your plan?</p></li>
-</ol>
-<p>The next exercises will guide you through selecting relevant Arctic regions. There are <em>many</em> ways of doing this. The one presented here might not be the same way you thought about doing it - that’s ok! This one was designed to practice creating functions.</p>
-</section>
-<section id="check-geometry-types" class="level2">
-<h2 class="anchored" data-anchor-id="check-geometry-types">2. Check geometry types</h2>
-<ol type="a">
-<li><p>Run <code>df.geom_type</code>. Write a brief explanation about the output in a markdown cell.</p></li>
-<li><p>Create an <code>if-else</code> statement that:</p>
-<ol type="i">
-<li><p>prints “Multiple feature types:” followed by the unique geometry types (no repetition) in the geodataframe if not all the features are polygons, and</p></li>
-<li><p>prints “All features are:” followed by the unique geometry type if all the features in the geodataframe have the same geometry type.</p></li>
-</ol></li>
-<li><p>Wrap up your code into a function named <code>check_polygons</code> that receives a single geodataframe as its parameter and prints out a message about the geometry types in the geodataframe.</p></li>
-</ol>
-</section>
-<section id="explode-polygons" class="level2">
-<h2 class="anchored" data-anchor-id="explode-polygons">3. Explode polygons</h2>
-<ol type="a">
-<li><p>Overwrite the <code>df</code> geodataframe with the output from the <a href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.explode.html"><code>explode</code></a> method with the <code>index_parts</code> parameter set to <code>False</code>. Read the documentation for the method and use a markdown cell to write a brief explanation of what is being done.</p></li>
-<li><p>Reset the index of <code>df</code>.</p></li>
-<li><p>Use your <code>check_polygons</code> function to verify that <code>df</code> only has features of type polygon.</p></li>
+<li><p>Read the code and add comments explaining what it does. Look up any function or method you haven’t seen before in its documentation.</p></li>
+<li><p>Below the cell, add a markdown cell with your prediction of its output. Will it print something? Return a data frame? Make a plot? What do you expect it to look like?</p></li>
+<li><p>Run the cell and compare its output with your prediction. If your prediction was off, update your comments.</p></li>
 </ol>
 <p style="text-align: center;">
-<strong>Don’t forget to write informative commits in the imperative every time you finish a major step.</strong>
+<strong>Commit and push your annotated notebook to your remote repository!</strong>
 </p>
 </section>
-<section id="compute-minimum-y-coordinate-for-polygons" class="level2">
-<h2 class="anchored" data-anchor-id="compute-minimum-y-coordinate-for-polygons">4. Compute minimum y-coordinate for polygons</h2>
-<p>At this point, every row in your <code>df</code> should be a single polygon.</p>
+<section id="run-the-script" class="level2">
+<h2 class="anchored" data-anchor-id="run-the-script">2. Run the script</h2>
+<p>The <code>arctic_map.py</code> script has only the code needed to make the final map. A script runs from top to bottom with a single command.</p>
 <ol type="a">
-<li><p>Select the first row of <code>df</code> using <code>iloc</code>. What kind of Python object is this?</p></li>
-<li><p>Select the geometry of the first row of <code>df</code>. What kind of Python object is this?</p></li>
-<li><p>Use the <a href="https://shapely.readthedocs.io/en/2.0.6/reference/shapely.bounds.html"><code>bounds</code></a> attribute for <code>shapely Polygons</code> to select the southern-most bound of the first polygon in <code>df</code>.</p></li>
-<li><p>Create a function <code>min_y</code> that receives <strong>a single row</strong> of a geodataframe as its parameter and returns the minimum y-coordinate of its bounding box.</p></li>
-<li><p>Use the <code>min_y</code> function and the <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.apply.html"><code>apply</code></a> method for data frames to create a new column <code>miny</code> in <code>df</code> which has the minimum <code>y</code> coordinate.</p></li>
+<li>Open <code>arctic_map.py</code> and compare it with the notebook:</li>
+</ol>
+<ul>
+<li>Which notebook cells made it into the script? Which cells were left out, and why?</li>
+<li>What is in the script that is not in the notebook? Look at the top of the file and at the last lines.</li>
+</ul>
+<ol start="2" type="a">
+<li>Run the script from the terminal:</li>
+</ol>
+<ol type="1">
+<li><p>Open a terminal and activate the course environment:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>conda activate eds220-env</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
+<li><p>Navigate to your <code>arctic-map-scripts</code> directory using <code>cd</code>.</p></li>
+<li><p>Run the script:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>python arctic_map.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>After a few seconds you should see the message <code>Map saved to arctic_map.png</code>.</p></li>
+<li><p>Open <code>arctic_map.png</code> from the file browser. It should look like this:</p>
+<p><img src="images/ds10-arctic-map.png" class="img-fluid" style="width:80.0%" alt="Map of the region at or above 55°N centered on the North Pole, with countries colored by their number of Arctic communities and each community shown as an orange point."></p></li>
+</ol>
+<ol start="3" type="a">
+<li>Commit and push <code>arctic_map.png</code>.</li>
 </ol>
 </section>
-<section id="filter-update-crs-and-reproduce-map" class="level2">
-<h2 class="anchored" data-anchor-id="filter-update-crs-and-reproduce-map">5. Filter, update CRS, and reproduce map</h2>
+<section id="from-your-own-notebook-to-a-script" class="level2">
+<h2 class="anchored" data-anchor-id="from-your-own-notebook-to-a-script">3. From your own notebook to a script</h2>
+<p>Now it’s your turn to go from a notebook to a script. The question is: <strong>how many Arctic communities are north of the Arctic Circle (66.5°N), and in which countries are they?</strong></p>
 <ol type="a">
-<li><p>Select the polygons with a bounding box at or above 40 degrees of latitude into a new variable named <code>arctic</code>.</p></li>
-<li><p>Reproduce the Arctic communities map by updating the CRS to EPSG:3413.</p></li>
+<li>In your <code>arctic-map-scripts</code> directory, create a new notebook named <code>arctic-circle-exploration.ipynb</code>. Use it to explore the Arctic communities data and answer the question. Check your intermediate results as you go!</li>
 </ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Hint
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The communities data uses latitude and longitude coordinates. For a geodataframe of points <code>gdf</code>, <code>gdf.geometry.y</code> gives the y-coordinate (here, the latitude) of each point.</p>
+</div>
+</div>
+</div>
+<ol start="2" type="a">
+<li>Create a script named <code>arctic_circle.py</code> (in JupyterLab, go to <strong>File</strong> &gt; <strong>New</strong> &gt; <strong>Python File</strong>). Copy into it only the code needed to answer the question, and:</li>
+</ol>
+<ul>
+<li>Add a short description at the top of the file, like the one in <code>arctic_map.py</code>.</li>
+<li>Save the latitude of the Arctic Circle in a variable in a <strong>Settings</strong> section at the top.</li>
+<li>Use <code>print()</code> to show the results. Remember that a script doesn’t show the output of the last line like a notebook cell does!</li>
+</ul>
+<ol start="3" type="a">
+<li><p>Run your script from the terminal and check that its results match the ones in your notebook.</p></li>
+<li><p>Commit and push your notebook and your script.</p></li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Comprehension check
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>How would you change your script to count the communities north of 60°N instead? How many lines of code did you need to change?</p>
+</div>
+</div>
 
 
 
@@ -419,6 +471,9 @@ div.csl-indent {
 <div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body" data-entry-spacing="0" role="list">
 <div id="ref-brook_approximate_2023" class="csl-entry" role="listitem">
 <div class="csl-left-margin">[1] </div><div class="csl-right-inline">M. Brook, <span>“Approximate <span>Arctic</span> <span>Communities</span> and <span>Populations</span>, (latitude <span>&gt;</span>= 55, 2022).”</span> Arctic Data Center, 2023. doi: <a href="https://doi.org/10.18739/A28S4JQ80">10.18739/A28S4JQ80</a>. Available: <a href="https://arcticdata.io/catalog/view/doi:10.18739/A28S4JQ80">https://arcticdata.io/catalog/view/doi:10.18739/A28S4JQ80</a>. [Accessed: Nov. 03, 2024]</div>
+</div>
+<div id="ref-natural_earth_admin0_50m" class="csl-entry" role="listitem">
+<div class="csl-left-margin">[2] </div><div class="csl-right-inline">Natural Earth, <span>“<span>Admin 0 – Countries, 1:50m Cultural Vectors</span>.”</span> Dataset, version 5.1.1, 2022. Available: <a href="https://www.naturalearthdata.com/downloads/50m-cultural-vectors/">https://www.naturalearthdata.com/downloads/50m-cultural-vectors/</a></div>
 </div>
 </div></section></div></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

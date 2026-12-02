@@ -1,6 +1,6 @@
 # Arctic communities map: from notebook to script
 
-Template repository for a discussion section of EDS 220 - Working with Environmental Datasets. You will read and annotate an exploratory notebook, find the steps needed for the final map, and run a script that makes the same map. Course website: <https://meds-eds-220.github.io/MEDS-eds-220-course/>
+Template repository for a discussion section of EDS 220 - Working with Environmental Datasets. You will read and annotate an exploratory notebook, run a script that makes the same map, and turn a notebook of your own into a script. Course website: <https://meds-eds-220.github.io/MEDS-eds-220-course/>
 
 ## Repository layout
 

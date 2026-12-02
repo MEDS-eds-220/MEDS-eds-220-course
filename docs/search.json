@@ -681,72 +681,51 @@
   {
     "objectID": "discussion-sections/ds6-arctic-communities.html",
     "href": "discussion-sections/ds6-arctic-communities.html",
-    "title": "Arctic regions geospatial wrangling",
+    "title": "From exploratory notebook to script",
     "section": "",
-    "text": "In this discussion section you will wrangle geospatial data about Arctic communities."
+    "text": "So far you have written all your code in Python notebooks. Notebooks are great for exploring data: we run code step by step, check intermediate results, and try things out. But once we know how to get a final result, like a map, we usually want code that does only what is needed and that we can run from start to finish with a single command. That is what a script is: a plain text file with Python code, usually ending in .py.\nThis week you will work with data about Arctic communities. In this discussion section, you will:"
   },
   {
     "objectID": "discussion-sections/ds6-arctic-communities.html#setup",
     "href": "discussion-sections/ds6-arctic-communities.html#setup",
-    "title": "Arctic regions geospatial wrangling",
+    "title": "From exploratory notebook to script",
     "section": "Setup",
-    "text": "Setup\n\n\n\n\n\n\n\nCreate a new Python notebook inside your eds220-discussion-sections directory and rename it to section-6-arctic-communities.ipynb.\nUse the terminal to push this file to your remote repository."
+    "text": "Setup\n\n\n\n\n\n\n\nCreate your own copy of the arctic-map-script-template repository. This is a template repository: it already has the notebook arctic-map-exploration.ipynb, the script arctic_map.py, a README, and a Python gitignore.\n\nOn the template’s GitHub page, click Use this template &gt; Create a new repository.\n\n\n\nSelect your GitHub account as the owner and name the repository arctic-map-scripts.\nClick Create repository.\n\nClone your new repository in your EDS 220 folder."
   },
   {
     "objectID": "discussion-sections/ds6-arctic-communities.html#general-directions",
     "href": "discussion-sections/ds6-arctic-communities.html#general-directions",
-    "title": "Arctic regions geospatial wrangling",
+    "title": "From exploratory notebook to script",
     "section": "General directions",
-    "text": "General directions\n\n\n\n\n\n\n\nAdd comments as appropriate along your code following the course commenting standards.\nInclude markdown cells in between your code cells to add titles and information to each exercise\nCommit every time you finish a major step. Remember to write informative commits in the imperative mood."
+    "text": "General directions\n\n\n\n\n\n\n\nWork on your own computer. You can discuss your predictions and code with your team.\nAdd comments as appropriate along your code following the course commenting standards.\nCommit every time you finish an exercise. Remember to write informative commits in the imperative mood."
   },
   {
     "objectID": "discussion-sections/ds6-arctic-communities.html#about-the-data",
     "href": "discussion-sections/ds6-arctic-communities.html#about-the-data",
-    "title": "Arctic regions geospatial wrangling",
+    "title": "From exploratory notebook to script",
     "section": "About the data",
-    "text": "About the data\nArctic communities hold immense value in traditional knowledge and environmental stewardship, offering unique insights into sustainable practices and ecosystem management in one of the planet’s most extreme environments. For this section you will use a dataset derived from the list of Arctic communities and their location [1] created by the Alaska Native Tribal Health Consortium and Natural Earth’s medium-scale cultural boundaries data for countries (1:50m) following the procedure in the Reprojecting notes.\n\n\n\nImage Source: Arctic Communities WWF. ©Staffan Widstrand/WWF.\n\n\nThe data is in the arctic_communities.geojson file located in the the shared data Google folder for the EDS 220 class. Each geospatial feature in the data represents an Arctic territory with the following attributes:\n\n\n\nAttribute\nDescription\n\n\n\n\nadmin\nname of the territory\n\n\ncountry\ntwo-letter code\n\n\nn_communities\nnumber of Arctic communities in the territory"
+    "text": "About the data\nArctic communities hold immense value in traditional knowledge and environmental stewardship, offering unique insights into sustainable practices and ecosystem management in one of the planet’s most extreme environments.\n\n\n\nImage Source: Arctic Communities WWF. ©Staffan Widstrand/WWF.\n\n\nThis is the same data we used in the lesson on merging data.\nThe first dataset is a list of Arctic communities and their location [1] created by the Alaska Native Tribal Health Consortium. It includes communities at or above 55°N with at least 10,000 people (500 in Alaska), as of 2022.\nThe second dataset is Natural Earth’s medium-scale cultural boundaries data for countries (1:50m) [2].\nThe third dataset is a CSV file with the country codes and names of the countries in the Arctic communities dataset, created for the lesson on merging data.\nThe notebook and the script read all three datasets directly from their URLs, so you don’t need to download any data."
   },
   {
-    "objectID": "discussion-sections/ds6-arctic-communities.html#data-loading-and-exploration",
-    "href": "discussion-sections/ds6-arctic-communities.html#data-loading-and-exploration",
-    "title": "Arctic regions geospatial wrangling",
-    "section": "1. Data loading and exploration",
-    "text": "1. Data loading and exploration\n\nDownload the data arctic_communities.geojson from Google drive and add it to your data/ directory as appropriate.\nRead in the data into a variable named df and examine it with your team."
+    "objectID": "discussion-sections/ds6-arctic-communities.html#read-predict-and-run-the-notebook",
+    "href": "discussion-sections/ds6-arctic-communities.html#read-predict-and-run-the-notebook",
+    "title": "From exploratory notebook to script",
+    "section": "1. Read, predict, and run the notebook",
+    "text": "1. Read, predict, and run the notebook\nThe arctic-map-exploration.ipynb notebook explores how to make a map of the number of Arctic communities per country, showing only the region the data covers. The notebook is written as exploration: it has no explanations and no comments.\nGo through the notebook one cell at a time. Don’t run a cell until you have made your prediction! For each cell:\n\nRead the code and add comments explaining what it does. Look up any function or method you haven’t seen before in its documentation.\nBelow the cell, add a markdown cell with your prediction of its output. Will it print something? Return a data frame? Make a plot? What do you expect it to look like?\nRun the cell and compare its output with your prediction. If your prediction was off, update your comments.\n\n\nCommit and push your annotated notebook to your remote repository!"
   },
   {
-    "objectID": "discussion-sections/ds6-arctic-communities.html#brainstorm",
-    "href": "discussion-sections/ds6-arctic-communities.html#brainstorm",
-    "title": "Arctic regions geospatial wrangling",
-    "section": "2. Brainstorm",
-    "text": "2. Brainstorm\nThe goal of these exercises is to refine the Arctic communities choropleth map created in the Reprojecting lesson to restrict the plotting to the Arctic relevant regions:\n\n\nIndividually, write down high-level steps on how you would explore and wrangle the data to produce the updated map. Do not code anything yet.\nDiscuss your high-level steps with your team. What do you see as potential challenges to implementing your plan?\n\nThe next exercises will guide you through selecting relevant Arctic regions. There are many ways of doing this. The one presented here might not be the same way you thought about doing it - that’s ok! This one was designed to practice creating functions."
+    "objectID": "discussion-sections/ds6-arctic-communities.html#run-the-script",
+    "href": "discussion-sections/ds6-arctic-communities.html#run-the-script",
+    "title": "From exploratory notebook to script",
+    "section": "2. Run the script",
+    "text": "2. Run the script\nThe arctic_map.py script has only the code needed to make the final map. A script runs from top to bottom with a single command.\n\nOpen arctic_map.py and compare it with the notebook:\n\n\nWhich notebook cells made it into the script? Which cells were left out, and why?\nWhat is in the script that is not in the notebook? Look at the top of the file and at the last lines.\n\n\nRun the script from the terminal:\n\n\nOpen a terminal and activate the course environment:\nconda activate eds220-env\nNavigate to your arctic-map-scripts directory using cd.\nRun the script:\npython arctic_map.py\nAfter a few seconds you should see the message Map saved to arctic_map.png.\nOpen arctic_map.png from the file browser. It should look like this:\n\n\n\nCommit and push arctic_map.png."
   },
   {
-    "objectID": "discussion-sections/ds6-arctic-communities.html#check-geometry-types",
-    "href": "discussion-sections/ds6-arctic-communities.html#check-geometry-types",
-    "title": "Arctic regions geospatial wrangling",
-    "section": "2. Check geometry types",
-    "text": "2. Check geometry types\n\nRun df.geom_type. Write a brief explanation about the output in a markdown cell.\nCreate an if-else statement that:\n\nprints “Multiple feature types:” followed by the unique geometry types (no repetition) in the geodataframe if not all the features are polygons, and\nprints “All features are:” followed by the unique geometry type if all the features in the geodataframe have the same geometry type.\n\nWrap up your code into a function named check_polygons that receives a single geodataframe as its parameter and prints out a message about the geometry types in the geodataframe."
-  },
-  {
-    "objectID": "discussion-sections/ds6-arctic-communities.html#explode-polygons",
-    "href": "discussion-sections/ds6-arctic-communities.html#explode-polygons",
-    "title": "Arctic regions geospatial wrangling",
-    "section": "3. Explode polygons",
-    "text": "3. Explode polygons\n\nOverwrite the df geodataframe with the output from the explode method with the index_parts parameter set to False. Read the documentation for the method and use a markdown cell to write a brief explanation of what is being done.\nReset the index of df.\nUse your check_polygons function to verify that df only has features of type polygon.\n\n\nDon’t forget to write informative commits in the imperative every time you finish a major step."
-  },
-  {
-    "objectID": "discussion-sections/ds6-arctic-communities.html#compute-minimum-y-coordinate-for-polygons",
-    "href": "discussion-sections/ds6-arctic-communities.html#compute-minimum-y-coordinate-for-polygons",
-    "title": "Arctic regions geospatial wrangling",
-    "section": "4. Compute minimum y-coordinate for polygons",
-    "text": "4. Compute minimum y-coordinate for polygons\nAt this point, every row in your df should be a single polygon.\n\nSelect the first row of df using iloc. What kind of Python object is this?\nSelect the geometry of the first row of df. What kind of Python object is this?\nUse the bounds attribute for shapely Polygons to select the southern-most bound of the first polygon in df.\nCreate a function min_y that receives a single row of a geodataframe as its parameter and returns the minimum y-coordinate of its bounding box.\nUse the min_y function and the apply method for data frames to create a new column miny in df which has the minimum y coordinate."
-  },
-  {
-    "objectID": "discussion-sections/ds6-arctic-communities.html#filter-update-crs-and-reproduce-map",
-    "href": "discussion-sections/ds6-arctic-communities.html#filter-update-crs-and-reproduce-map",
-    "title": "Arctic regions geospatial wrangling",
-    "section": "5. Filter, update CRS, and reproduce map",
-    "text": "5. Filter, update CRS, and reproduce map\n\nSelect the polygons with a bounding box at or above 40 degrees of latitude into a new variable named arctic.\nReproduce the Arctic communities map by updating the CRS to EPSG:3413."
+    "objectID": "discussion-sections/ds6-arctic-communities.html#from-your-own-notebook-to-a-script",
+    "href": "discussion-sections/ds6-arctic-communities.html#from-your-own-notebook-to-a-script",
+    "title": "From exploratory notebook to script",
+    "section": "3. From your own notebook to a script",
+    "text": "3. From your own notebook to a script\nNow it’s your turn to go from a notebook to a script. The question is: how many Arctic communities are north of the Arctic Circle (66.5°N), and in which countries are they?\n\nIn your arctic-map-scripts directory, create a new notebook named arctic-circle-exploration.ipynb. Use it to explore the Arctic communities data and answer the question. Check your intermediate results as you go!\n\n\n\n\n\n\n\nTipHint\n\n\n\n\n\nThe communities data uses latitude and longitude coordinates. For a geodataframe of points gdf, gdf.geometry.y gives the y-coordinate (here, the latitude) of each point.\n\n\n\n\nCreate a script named arctic_circle.py (in JupyterLab, go to File &gt; New &gt; Python File). Copy into it only the code needed to answer the question, and:\n\n\nAdd a short description at the top of the file, like the one in arctic_map.py.\nSave the latitude of the Arctic Circle in a variable in a Settings section at the top.\nUse print() to show the results. Remember that a script doesn’t show the output of the last line like a notebook cell does!\n\n\nRun your script from the terminal and check that its results match the ones in your notebook.\nCommit and push your notebook and your script.\n\n\n\n\n\n\n\nTipComprehension check\n\n\n\nHow would you change your script to count the communities north of 60°N instead? How many lines of code did you need to change?"
   },
   {
     "objectID": "discussion-sections/ds4-yucatan-hurricanes.html",
@@ -914,7 +893,7 @@
     "href": "discussion-sections/ds10-scripts-branching.html",
     "title": "From notebook to script with git branching",
     "section": "",
-    "text": "So far you have written all your code in Python notebooks. Notebooks are great for exploring data: we run code step by step, check intermediate results, and try things out. But once we know which steps we need, we usually want code that does only what is needed and that we can run from start to finish with a single command. That is what a script is: a plain text file with Python code, usually ending in .py. Scripts are also much easier to collaborate on with git, because the changes in a pull request are shown line by line.\nThis week you will work with a partner on a script that prints a short report about Arctic communities. In this discussion section, you will:"
+    "text": "Branches let several people work on the same code at the same time without overwriting each other’s work. This week you will practice the full branching workflow with a partner: create a branch, change a script, open a pull request, review your partner’s changes, and merge them into main.\nYou will work on a script that prints a short report about Arctic communities. A script is a plain text file with Python code, usually ending in .py, that runs from start to finish with a single command. Scripts are easy to collaborate on with git, because the changes in a pull request are shown line by line. Before branching, you will compare the script with the exploratory notebook it came from and run it from the terminal.\nIn this discussion section, you will:"
   },
   {
     "objectID": "discussion-sections/ds10-scripts-branching.html#setup",
@@ -1061,7 +1040,7 @@
     "href": "discussion-sections/discussion-sections-listing.html",
     "title": "Discussion sections",
     "section": "",
-    "text": "Discussion sections for upcoming weeks are from Fall 2025 and might be updated or changed for this course.\n\n\n\n\n\n\n    \n      \n      \n    \n\n\n\n\n\n\n \n\n\n\nweek\n\n\n\ntopic\n\n\n\n\n\n\n\n\n\n\n\n \n\n\nRepository setup\n\n\n\n\n\n\n\n\n\n1\n\n\nPrey species in the California drylands\n\n\n\n\n\n\n\n\n\n2\n\n\nWater conflicts in the Colorado River Basin\n\n\n\n\n\n\n\n\n\n3\n\n\nSnowshoe hares at Bonanza Creek Experimental Forest\n\n\n\n\n\n\n\n\n\n4\n\n\nDebugging code\n\n\n\n\n\n\n\n\n\n4\n\n\nYucatan Peninsula hurricanes\n\n\n\n\n\n\n\n\n\n5\n\n\nPlotting geospatial data with git branching\n\n\n\n\n\n\n\n\n\n6\n\n\nArctic regions geospatial wrangling\n\n\n\n\n\n\n\n\n\n7\n\n\nProtected areas code refactoring\n\n\n\n\n\n\n\n\n\n8\n\n\nSocial dimensions of Eaton and Palisades fires\n\n\n\n\n\n\n\n\n\n10\n\n\nCreating a GIF of water level change at Lake Cachuma\n\n\n\n\n\n\n\n\n\n10\n\n\nFrom notebook to script with git branching\n\n\n\n\n\n\nNo matching items"
+    "text": "Discussion sections for upcoming weeks are from Fall 2025 and might be updated or changed for this course.\n\n\n\n\n\n\n    \n      \n      \n    \n\n\n\n\n\n\n \n\n\n\nweek\n\n\n\ntopic\n\n\n\n\n\n\n\n\n\n\n\n \n\n\nRepository setup\n\n\n\n\n\n\n\n\n\n1\n\n\nPrey species in the California drylands\n\n\n\n\n\n\n\n\n\n2\n\n\nWater conflicts in the Colorado River Basin\n\n\n\n\n\n\n\n\n\n3\n\n\nSnowshoe hares at Bonanza Creek Experimental Forest\n\n\n\n\n\n\n\n\n\n4\n\n\nDebugging code\n\n\n\n\n\n\n\n\n\n4\n\n\nYucatan Peninsula hurricanes\n\n\n\n\n\n\n\n\n\n5\n\n\nPlotting geospatial data with git branching\n\n\n\n\n\n\n\n\n\n6\n\n\nFrom exploratory notebook to script\n\n\n\n\n\n\n\n\n\n7\n\n\nProtected areas code refactoring\n\n\n\n\n\n\n\n\n\n8\n\n\nSocial dimensions of Eaton and Palisades fires\n\n\n\n\n\n\n\n\n\n10\n\n\nCreating a GIF of water level change at Lake Cachuma\n\n\n\n\n\n\n\n\n\n11\n\n\nFrom notebook to script with git branching\n\n\n\n\n\n\nNo matching items"
   },
   {
     "objectID": "commits-guidelines.html",
@@ -4686,14 +4665,21 @@
     "href": "week-by-week/weekly-descriptions/week-10-2026.html",
     "title": "Week 10 : Nov 30 - Dec 6",
     "section": "",
-    "text": "⛈️ Because of the rain, we transitioned to a fully online co-working session on the final project.\nNotes for Tuesday topic about parquet can be read by students separately.\n\n\n\n\n\n\n\nWarningPreparation for next class (Thursday, December 3)\n\n\n\nNext class you will read code that uses the same data as the reprojecting and merging lesson. Re-read these sections of the lesson so you are up to date with the datasets and how we combined them: About the data, Arctic communities by country, Merging data frames, Reviewing results.\n\n\n\n\n\n\n\n\n\n\n\n\nImportantFinal project deadlines\n\n\n\n🔔 Please add the link to your personal website to this spreadsheet.\n\nTask 1 (blog post) is due by 11:59 pm on Wednesday, December 2.\nTask 2 (GitHub repo) is due by 11:59 pm on Saturday, December 5.\n\nSee the final project instructions for details."
+    "text": "⛈️ Because of the rain, we transitioned to a fully online co-working session on the final project.\nNotes for Tuesday topic about parquet can be read by students separately.\n\n\n\n\n\n\n\nWarningPreparation for next class (Thursday, December 3)\n\n\n\nNo prep for next class!\n\n\n\n\n\n\n\nCovered branching and scripts.\nCourse recap!\nCourse evaluations.\n\nOdds and ends\n\nIn the merge data lesson we created a draft map of the Arctic communities and I showed you a finalized one at the end of the class. You can find how to make it this GitHub repository and this discussion section.\nStrongly recommend updating the course environment to this one: eds-220-flex.\n\n\n\n\n\n\n\n\nImportantPlease fill out the course evaluations!\n\n\n\nThese are very important for the development of the course. Your instructor reads through all of them and carefully considers all your input. Thank you!\n\n\n\n\n\n\n\n\n\n\nImportantFinal project deadlines\n\n\n\n🔔 Please add the link to your personal website to this spreadsheet.\n\nTask 1 (blog post) is due by 11:59 pm on Wednesday, December 2.\nTask 2 (GitHub repo) is due by 11:59 pm on Saturday, December 5.\n\nSee the final project instructions for details."
   },
   {
     "objectID": "week-by-week/weekly-descriptions/week-10-2026.html#class-19-b58fc729-690b-4000-b19f-365a4093b2ff7b7b3c20766172207765656b31302d74756573646179203e7d7d",
     "href": "week-by-week/weekly-descriptions/week-10-2026.html#class-19-b58fc729-690b-4000-b19f-365a4093b2ff7b7b3c20766172207765656b31302d74756573646179203e7d7d",
     "title": "Week 10 : Nov 30 - Dec 6",
     "section": "",
-    "text": "⛈️ Because of the rain, we transitioned to a fully online co-working session on the final project.\nNotes for Tuesday topic about parquet can be read by students separately.\n\n\n\n\n\n\n\nWarningPreparation for next class (Thursday, December 3)\n\n\n\nNext class you will read code that uses the same data as the reprojecting and merging lesson. Re-read these sections of the lesson so you are up to date with the datasets and how we combined them: About the data, Arctic communities by country, Merging data frames, Reviewing results.\n\n\n\n\n\n\n\n\n\n\n\n\nImportantFinal project deadlines\n\n\n\n🔔 Please add the link to your personal website to this spreadsheet.\n\nTask 1 (blog post) is due by 11:59 pm on Wednesday, December 2.\nTask 2 (GitHub repo) is due by 11:59 pm on Saturday, December 5.\n\nSee the final project instructions for details."
+    "text": "⛈️ Because of the rain, we transitioned to a fully online co-working session on the final project.\nNotes for Tuesday topic about parquet can be read by students separately.\n\n\n\n\n\n\n\nWarningPreparation for next class (Thursday, December 3)\n\n\n\nNo prep for next class!"
+  },
+  {
+    "objectID": "week-by-week/weekly-descriptions/week-10-2026.html#class-20-b58fc729-690b-4000-b19f-365a4093b2ff7b7b3c20766172207765656b31302d7468757273646179203e7d7d",
+    "href": "week-by-week/weekly-descriptions/week-10-2026.html#class-20-b58fc729-690b-4000-b19f-365a4093b2ff7b7b3c20766172207765656b31302d7468757273646179203e7d7d",
+    "title": "Week 10 : Nov 30 - Dec 6",
+    "section": "",
+    "text": "Covered branching and scripts.\nCourse recap!\nCourse evaluations.\n\nOdds and ends\n\nIn the merge data lesson we created a draft map of the Arctic communities and I showed you a finalized one at the end of the class. You can find how to make it this GitHub repository and this discussion section.\nStrongly recommend updating the course environment to this one: eds-220-flex.\n\n\n\n\n\n\n\n\nImportantPlease fill out the course evaluations!\n\n\n\nThese are very important for the development of the course. Your instructor reads through all of them and carefully considers all your input. Thank you!\n\n\n\n\n\n\n\n\n\n\nImportantFinal project deadlines\n\n\n\n🔔 Please add the link to your personal website to this spreadsheet.\n\nTask 1 (blog post) is due by 11:59 pm on Wednesday, December 2.\nTask 2 (GitHub repo) is due by 11:59 pm on Saturday, December 5.\n\nSee the final project instructions for details."
   },
   {
     "objectID": "week-by-week/weekly-descriptions/week-3-2026.html",
