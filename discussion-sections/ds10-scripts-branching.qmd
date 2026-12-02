@@ -1,19 +1,19 @@
 ---
-title: From exploratory notebook to script with git branching
+title: From notebook to script with git branching
 subtitle: Week 10 - Discussion section
 week: 10
-image: images/ds10-arctic-map.png
+image: images/ds10-scripts-branching.png
 sidebar: false
 ---
 
-So far you have written all your code in Python notebooks. Notebooks are great for exploring data: we run code step by step, check intermediate results, and try things out. But once we know how to make a final product, like a map, we usually want code that does *only* what is needed and that we can run from start to finish with a single command. That is what a **script** is: a plain text file with Python code, usually ending in `.py`. Scripts are also much easier to collaborate on with git, because the changes in a pull request are shown line by line.
+So far you have written all your code in Python notebooks. Notebooks are great for exploring data: we run code step by step, check intermediate results, and try things out. But once we know which steps we need, we usually want code that does *only* what is needed and that we can run from start to finish with a single command. That is what a **script** is: a plain text file with Python code, usually ending in `.py`. Scripts are also much easier to collaborate on with git, because the changes in a pull request are shown line by line.
 
-This week you will work with a partner on a map of Arctic communities. In this discussion section, you will:
+This week you will work with a partner on a script that prints a short report about Arctic communities. In this discussion section, you will:
 
-- Read and annotate code you didn't write, and predict its output
-- Identify which steps in an exploratory notebook are needed for a final map
+- Compare an exploratory notebook with a script that does the same analysis
 - Run a Python script from the terminal
-- Practice git branching and pull requests with a partner
+- Practice git branching with a partner
+- Review and merge each other's pull requests
 
 ## Setup
 
@@ -22,12 +22,12 @@ With your partner, decide which one of you will be Partner 1 and Partner 2. Then
 
 ### **Partner 1:**
 
-1. Create your own copy of the [`arctic-map-branching-template` repository]({{< var ds10-template-repo >}}). This is a *template repository*: it already has the notebook `arctic-map-exploration.ipynb`, the script `arctic_map.py`, a README, and a Python gitignore.
+1. Create your own copy of the [`arctic-report-branching-template` repository]({{< var ds10-template-repo >}}). This is a *template repository*: it already has the notebook `arctic-communities-exploration.ipynb`, the script `arctic_report.py`, a README, and a Python gitignore.
     - On the template's GitHub page, click **Use this template** > **Create a new repository**.
 
 ![](images/template-repository.png)
 
-    - Select your GitHub account as the owner and name the repository `arctic-map-branching`.
+    - Select your GitHub account as the owner and name the repository `arctic-report-branching`.
     - Click **Create repository**.
 
 2. Add your partner as a collaborator on your remote repository.
@@ -39,72 +39,55 @@ With your partner, decide which one of you will be Partner 1 and Partner 2. Then
 
 ### **Partner 2:**
 
-1. Check your email for the invitation to the `arctic-map-branching` repository your partner added you as a collaborator to. Accept the invitation.
+1. Check your email for the invitation to the `arctic-report-branching` repository your partner added you as a collaborator to. Accept the invitation.
 
-2. Clone the `arctic-map-branching` repository in your EDS 220 folder.
+2. Clone the `arctic-report-branching` repository in your EDS 220 folder.
 
 ### Get started
 
-**Complete exercises 1 to 3 together on Partner #1's computer.** Don't worry, Partner #2, since you are a collaborator, you have access to this repository like it is your own!
+**Complete exercises 1 and 2 together on Partner #1's computer.** Don't worry, Partner #2, since you are a collaborator, you have access to this repository like it is your own!
 :::
 
 ## About the data
 
 :::{.callout-note appearance="minimal"}
-This is the same data we used in the lesson on merging data.
+This is the same Arctic communities data we used in the lesson on merging data.
 
-The first dataset is a [list of Arctic communities and their location](https://search.dataone.org/view/doi%3A10.18739%2FA28S4JQ80) @brook_approximate_2023 created by the [Alaska Native Tribal Health Consortium](https://www.anthc.org). It includes communities at or above 55°N with at least 10,000 people (500 in Alaska), as of 2022.
+The dataset is a [list of Arctic communities and their location](https://search.dataone.org/view/doi%3A10.18739%2FA28S4JQ80) @brook_approximate_2023 created by the [Alaska Native Tribal Health Consortium](https://www.anthc.org). It includes communities at or above 55°N with at least 10,000 people (500 in Alaska), as of 2022. Each country is identified by a two-letter code, for example `RU` for Russia and `SE` for Sweden. All the communities with code `US` are in Alaska.
 
-The second dataset is [Natural Earth's medium-scale cultural boundaries data for countries (1:50m)](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/) @natural_earth_admin0_50m.
-
-The third dataset is a CSV file with the country codes and names of the countries in the Arctic communities dataset, created for the lesson on merging data.
-
-The notebook and the script read all three datasets directly from their URLs, so you don't need to download any data.
+The notebook and the script read the data directly from its URL, so you don't need to download any data.
 :::
 
-## 1. Read, predict, and run the notebook
-
-The `arctic-map-exploration.ipynb` notebook explores how to make a map of the number of Arctic communities per country, showing only the region the data covers. The notebook is written as exploration: it has no explanations and no comments.
+## 1. From notebook to script
 
 :::{.callout-tip appearance="minimal"}
 Complete this exercise together on Partner #1's computer.
 :::
 
-Go through the notebook one cell at a time. **Don't run a cell until you have made your prediction!** For each cell:
+The `arctic-communities-exploration.ipynb` notebook takes a first look at the Arctic communities data. The `arctic_report.py` script has only the code needed to print a short report about the data.
 
-a. Read the code together and add comments explaining what it does. Look up any function or method you haven't seen before in its documentation.
+a. Open the notebook and run it one cell at a time. For each cell, briefly discuss what its output shows.
 
-b. Below the cell, add a markdown cell with your prediction of its output. Will it print something? Return a data frame? Make a plot? What do you expect it to look like?
+b. Not every cell in the notebook is needed for the report. Some cells check the data or show intermediate results. Which cells would you keep in a script whose only job is to print the number of communities, the countries with the most communities, and the largest community in Alaska?
 
-c. Run the cell and compare its output with your prediction. If your prediction was off, update your comments.
-
-<p style="text-align: center;">
-**Commit and push your annotated notebook to your remote repository!**
-</p>
-
-## 2. Find the steps needed for the final map
-
-Not every cell in the notebook is needed to make the final map. Some cells check the data or show intermediate results. Discuss the following:
-
-a. Which cells or pieces or code are strictly needed to produce the final map?
-
-b. For the cells that are *not* needed, was it useful to run them anyway?
-
-
-## 3. Run the script
-
-:::{.callout-tip appearance="minimal"}
-Complete this exercise together on Partner #1's computer.
-:::
-
-The `arctic_map.py` script has only the code needed to make the final map. A script runs from top to bottom with a single command.
-
-a. Open `arctic_map.py`. Compare it with your discussion from exercise 2:
+c. Open `arctic_report.py`. Compare it with your discussion from part b:
 
 - Which notebook cells made it into the script?
-- What is in the script that is not in the notebook? Look at the top of the file and at the last lines.
+- What is in the script that is not in the notebook? Look at the top of the file.
+- In the notebook, the output of the last line of a cell shows up below it. What does the script use instead to show its results?
 
-b. Run the script from the terminal:
+:::{.callout-tip icon=true}
+# Comprehension check
+In the notebook, the country `'US'` and the number of countries `5` are typed directly in the code. Where are these values in the script? Why might it be useful to keep them there?
+:::
+
+## 2. Run the script
+
+:::{.callout-tip appearance="minimal"}
+Complete this exercise together on Partner #1's computer.
+:::
+
+A script runs from top to bottom with a single command. Let's run it from the terminal:
 
 1. Open a terminal and activate the course environment:
 
@@ -112,34 +95,51 @@ b. Run the script from the terminal:
     conda activate eds220-env
     ```
 
-2. Navigate to your `arctic-map-branching` directory using `cd`.
+2. Navigate to your `arctic-report-branching` directory using `cd`.
 
 3. Run the script:
 
     ```default
-    python arctic_map.py
+    python arctic_report.py
     ```
 
-    After a few seconds you should see the message `Map saved to arctic_map.png`.
+    After a few seconds you should see this report in the terminal:
 
-4. Open `arctic_map.png` from the file browser.
+    ```default
+    ARCTIC COMMUNITIES REPORT
 
+    Total number of communities: 1424
+    Total population: 90751517
 
-c. Add the map to your repository: commit and push `arctic_map.png`.
+    Top 5 countries by number of communities:
+    country
+    RU    774
+    SE    133
+    US    115
+    FI     98
+    GB     96
+    dtype: int64
+
+    Number of communities in US: 115
+    Largest community in US: Anchorage
+    Population: 291826
+    ```
+
+4. Run `git status`. Running the script didn't create or change any files: the report only shows up in the terminal. If the notebook is listed as modified, it's because running it saved its outputs. Commit and push the notebook so you both start from the same version of `main`.
 
 <p style="text-align: center;">
 **From now on you will make all changes in the script, not in the notebook.**
 </p>
 
 :::{.callout-important appearance="minimal"}
-**Partner 1:** Make sure you have commited and pushed all the files to the remote repository. 
+**Partner 1:** Make sure you have committed and pushed all your changes to the remote repository.
 
-**Partner 2:** Run `git pull` after partner 1 pushes the updates. 
+**Partner 2:** Run `git pull` after partner 1 pushes the updates.
 
 **Partner 1 & 2:** Verify your local repositories are up to date with the remote (run `git pull`).
 :::
 
-## 4. Branching
+## 3. Branching
 
 It's time to practice some branching! A branch gives you an isolated environment to make changes without immediately affecting the `main` branch. This lets several people work on the same code *at the same time* without overwriting each other's work.
 
@@ -148,13 +148,13 @@ In this exercise both partners will change the script at the same time, each on 
 | | Partner 1 | Partner 2 |
 |------|------|------|
 | Branch | `partner1-branch` | `partner2-branch` |
-| Change | Color and size of the community points, and the caption (section **5. Make the map**) | Colormap of the countries (section **Settings**) |
+| Change | Value of `COUNTRY` (section **Settings**) | Value of `TOP_N` (section **Settings**) |
 
 From now on, **each partner works on their own computer**.
 
-### 4.a Both partners: create your branch
+### 3.a Both partners: create your branch
 
-1. In the workbench terminal, navigate to your `arctic-map-branching` directory. Make sure you are on the `main` branch and have the latest changes:
+1. In the workbench terminal, navigate to your `arctic-report-branching` directory. Make sure you are on the `main` branch and have the latest changes:
 
 ```default
 git checkout main
@@ -188,39 +188,28 @@ Before pushing, you need to set the upstream branch. This sets up a tracking rel
 git push --set-upstream origin partner1-branch
 ```
 
-### 4.b.Make your change
+### 3.b Make your change
 
-1. Make your change in `arctic_map.py`:
+Make your change in `arctic_report.py`:
 
-- **Partner 1:** In the **5. Make the map** section, change the color and size of the community points so they stand out against the countries. You can find color names in the [matplotlib named colors](https://matplotlib.org/stable/gallery/color/named_colors.html). The caption says the communities are "shown as orange points": update it to match your new color.
+- **Partner 1:** In the **Settings** section at the top, change the value of `COUNTRY` to a different two-letter country code, for example `'SE'`. You can find the codes in the ranking the script prints, or in the notebook.
 
-- **Partner 2:** In the **Settings** section at the top, change the value of `CMAP` to a different sequential colormap from the [matplotlib colormaps](https://matplotlib.org/stable/users/explain/colors/colormaps.html#sequential).
+- **Partner 2:** In the **Settings** section at the top, change the value of `TOP_N` to list a different number of countries in the ranking, for example `3`.
 
-### 4.c Both partners: run the script
+### 3.c Both partners: run the script
 
-1. Activate `eds220-env` in your terminal and run the script. Open `arctic_map.png` to check your change.
+1. Activate `eds220-env` in your terminal and run the script. Check that the report shows your change.
 
-2. **Don't commit the map on your branch.** Discard the changes to it with:
+2. Run `git status`. Only `arctic_report.py` should be listed as modified.
 
-```default
-git restore arctic_map.png
-```
-
-:::{.callout-note}
-## Why not commit the map?
-Both of you are changing the map at the same time. Git can combine changes to different lines of a text file like `arctic_map.py`, but it can't combine two versions of an image. If you both committed `arctic_map.png`, the second pull request would have a merge conflict. We don't need to commit it anyway: the map is an *output* of the script, so once both changes are in `main` we can make it again by running the script.
-:::
-
-3. Run `git status`. Only `arctic_map.py` should be listed as modified.
-
-4. Commit `arctic_map.py` with an informative message and push your changes with `git push`.
+3. Commit `arctic_report.py` with an informative message and push your changes with `git push`.
 
 :::{.callout-tip icon=true}
 # Comprehension check
 Where did you just push your changes to? Where do you need to go to check the changes you just made on your remote repository?
 :::
 
-### 4.d Both partners: create a pull request!
+### 3.d Both partners: create a pull request!
 
 You now have three branches: `main`, with the original script, and one branch for each of your changes. We want to merge the changes from both branches into `main`. To do so, each of you will create a pull request.
 
@@ -235,7 +224,7 @@ You now have three branches: `main`, with the original script, and one branch fo
 
 **Don't merge your own pull request!** Your partner will review it first.
 
-### 4.e Partner 2: review your partner's pull request
+### 3.e Partner 2: review your partner's pull request
 
 1. Open your partner's pull request and go to the "Files changed" tab. GitHub shows the lines that were removed in red and the lines that were added in green.
 2. Click "Review changes", write a short comment about the change, select "Approve", and click "Submit review".
@@ -243,20 +232,20 @@ You now have three branches: `main`, with the original script, and one branch fo
 4. Write a commit message that encompasses the changes you are merging into the main branch
 5. Finally, click "Confirm merge". You have just merged your partner's branch into main!
 
+### 3.f Partner 1: review your partner's pull request
+
+Repeat the previous steps to review and merge Partner 2's pull request.
+
 :::{.callout-tip icon=true}
 # Comprehension check
 Whichever pull request was merged second was created *before* the first one was merged, so its branch doesn't have your partner's change. Why could GitHub still merge it without a conflict? What do you think would have happened if you had both changed the same line?
 :::
 
-### 4.d Partner 1: review your partner's pull request
+## 4. Run the updated script
 
-Repeat the previous steps to review partner 2's pull request. 
+`main` on GitHub now has both of your changes. Let's get them in your local repositories.
 
-### 5. Update the map
-
-`main` now has both changes to the script, but `arctic_map.png` is still the original map.
-
-**Partner 1:**
+**Both partners:**
 
 1. Switch to `main` and get the merged changes:
 
@@ -265,12 +254,11 @@ git checkout main
 git pull
 ```
 
-2. Activate `eds220-env` and run the script. Open `arctic_map.png`: it should have both of your changes.
-3. Commit and push `arctic_map.png`.
+2. Open `arctic_report.py` and check that it has both changes.
 
-**Partner 2:** Once your partner has pushed the new map, switch to `main` and run `git pull` to get it.
+3. Activate `eds220-env` and run the script. The report should have both of your changes.
 
 :::{.callout-tip icon=true}
 # Comprehension check
-Neither of you made this map on your branch, but it has both changes. Why could we get it just by running the script? Do your two changes work well together on the map?
+Each of you changed only one value in the script, but the report now uses both of your changes. Compare it with the report you got in exercise 2: which lines of the report changed, and whose change caused each one?
 :::
