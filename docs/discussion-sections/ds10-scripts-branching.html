@@ -2,13 +2,16 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.7.33">
+<meta name="generator" content="quarto-1.9.38">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>From exploratory notebook to script with git branching – EDS 220 - Working with Environmental Datasets</title>
+<title>From notebook to script with git branching – EDS 220 - Working with Environmental Datasets</title>
 <style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
 div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -91,10 +94,10 @@ div.csl-indent {
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-ea385d0e468b0dd5ea5bf0780b1290d9.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-c1fac2584b48ed01fb6e278e36375074.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-158031087360bce0ff56dc785ce39e06.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -280,17 +283,20 @@ div.csl-indent {
   <ul>
   <li><a href="#setup" id="toc-setup" class="nav-link active" data-scroll-target="#setup">Setup</a></li>
   <li><a href="#about-the-data" id="toc-about-the-data" class="nav-link" data-scroll-target="#about-the-data">About the data</a></li>
-  <li><a href="#read-predict-and-run-the-notebook" id="toc-read-predict-and-run-the-notebook" class="nav-link" data-scroll-target="#read-predict-and-run-the-notebook">1. Read, predict, and run the notebook</a></li>
-  <li><a href="#find-the-steps-needed-for-the-final-map" id="toc-find-the-steps-needed-for-the-final-map" class="nav-link" data-scroll-target="#find-the-steps-needed-for-the-final-map">2. Find the steps needed for the final map</a></li>
-  <li><a href="#run-the-script" id="toc-run-the-script" class="nav-link" data-scroll-target="#run-the-script">3. Run the script</a></li>
-  <li><a href="#branching" id="toc-branching" class="nav-link" data-scroll-target="#branching">4. Branching</a>
+  <li><a href="#from-notebook-to-script" id="toc-from-notebook-to-script" class="nav-link" data-scroll-target="#from-notebook-to-script">1. From notebook to script</a></li>
+  <li><a href="#run-the-script" id="toc-run-the-script" class="nav-link" data-scroll-target="#run-the-script">2. Run the script</a></li>
+  <li><a href="#branching" id="toc-branching" class="nav-link" data-scroll-target="#branching">3. Branching</a>
   <ul class="collapse">
-  <li><a href="#both-partners-create-your-branch" id="toc-both-partners-create-your-branch" class="nav-link" data-scroll-target="#both-partners-create-your-branch">Both partners: create your branch</a></li>
-  <li><a href="#both-partners-make-your-change" id="toc-both-partners-make-your-change" class="nav-link" data-scroll-target="#both-partners-make-your-change">Both partners: make your change</a></li>
-  <li><a href="#both-partners-create-a-pull-request" id="toc-both-partners-create-a-pull-request" class="nav-link" data-scroll-target="#both-partners-create-a-pull-request">Both partners: create a pull request!</a></li>
-  <li><a href="#both-partners-review-your-partners-pull-request" id="toc-both-partners-review-your-partners-pull-request" class="nav-link" data-scroll-target="#both-partners-review-your-partners-pull-request">Both partners: review your partner’s pull request</a></li>
-  <li><a href="#update-the-map" id="toc-update-the-map" class="nav-link" data-scroll-target="#update-the-map">Update the map</a></li>
+  <li><a href="#a-both-partners-create-your-branch" id="toc-a-both-partners-create-your-branch" class="nav-link" data-scroll-target="#a-both-partners-create-your-branch">3.a Both partners: create your branch</a></li>
+  <li><a href="#b-make-your-change" id="toc-b-make-your-change" class="nav-link" data-scroll-target="#b-make-your-change">3.b Make your change</a></li>
+  <li><a href="#c-both-partners-commit-changes" id="toc-c-both-partners-commit-changes" class="nav-link" data-scroll-target="#c-both-partners-commit-changes">3.c Both partners: commit changes</a></li>
+  <li><a href="#d-both-partners-create-a-pull-request" id="toc-d-both-partners-create-a-pull-request" class="nav-link" data-scroll-target="#d-both-partners-create-a-pull-request">3.d Both partners: create a pull request!</a></li>
+  <li><a href="#e-partner-2-review-your-partners-pull-request" id="toc-e-partner-2-review-your-partners-pull-request" class="nav-link" data-scroll-target="#e-partner-2-review-your-partners-pull-request">3.e Partner 2: review your partner’s pull request</a></li>
+  <li><a href="#f-partner-1-review-your-partners-pull-request" id="toc-f-partner-1-review-your-partners-pull-request" class="nav-link" data-scroll-target="#f-partner-1-review-your-partners-pull-request">3.f Partner 1: review your partner’s pull request</a></li>
   </ul></li>
+  <li><a href="#run-the-updated-script" id="toc-run-the-updated-script" class="nav-link" data-scroll-target="#run-the-updated-script">4. Run the updated script</a></li>
+  <li><a href="#clean-your-workspace" id="toc-clean-your-workspace" class="nav-link" data-scroll-target="#clean-your-workspace">5. Clean your workspace</a></li>
+  <li><a href="#optional-extension-one-more-round" id="toc-optional-extension-one-more-round" class="nav-link" data-scroll-target="#optional-extension-one-more-round">6. Optional extension: one more round</a></li>
   </ul>
 </nav>
     </div>
@@ -299,7 +305,7 @@ div.csl-indent {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">From exploratory notebook to script with git branching</h1>
+<h1 class="title">From notebook to script with git branching</h1>
 <p class="subtitle lead">Week 10 - Discussion section</p>
 </div>
 
@@ -317,13 +323,14 @@ div.csl-indent {
 </header>
 
 
-<p>So far you have written all your code in Python notebooks. Notebooks are great for exploring data: we run code step by step, check intermediate results, and try things out. But once we know how to make a final product, like a map, we usually want code that does <em>only</em> what is needed and that we can run from start to finish with a single command. That is what a <strong>script</strong> is: a plain text file with Python code, usually ending in <code>.py</code>. Scripts are also much easier to collaborate on with git, because the changes in a pull request are shown line by line.</p>
-<p>This week you will work with a partner on a map of Arctic communities. In this discussion section, you will:</p>
+<p>So far you have written all your code in Python notebooks. Notebooks are great for exploring data: we run code step by step, check intermediate results, and try things out. But once we know which steps we need, we usually want code that does <em>only</em> what is needed and that we can run from start to finish with a single command. That is what a <strong>script</strong> is: a plain text file with Python code, usually ending in <code>.py</code>. Scripts are also much easier to collaborate on with git, because the changes in a pull request are shown line by line.</p>
+<p>This week you will work with a partner on a script that prints a short report about Arctic communities. In this discussion section, you will:</p>
 <ul>
-<li>Read and annotate code you didn’t write, and predict its output</li>
-<li>Identify which steps in an exploratory notebook are needed for a final map</li>
+<li>Compare an exploratory notebook with a script that does the same analysis</li>
 <li>Run a Python script from the terminal</li>
-<li>Practice git branching and pull requests with a partner</li>
+<li>Practice git branching with a partner</li>
+<li>Review and merge each other’s pull requests</li>
+<li>Clean up branches after merging</li>
 </ul>
 <section id="setup" class="level2">
 <h2 class="anchored" data-anchor-id="setup">Setup</h2>
@@ -337,12 +344,17 @@ div.csl-indent {
 <section id="partner-1" class="level3">
 <h3 class="anchored" data-anchor-id="partner-1"><strong>Partner 1:</strong></h3>
 <ol type="1">
-<li>Create your own copy of the <a href="https://github.com/MEDS-eds-220/arctic-map-branching-template"><code>arctic-map-branching-template</code> repository</a>. This is a <em>template repository</em>: it already has the notebook <code>arctic-map-exploration.ipynb</code>, the script <code>arctic_map.py</code>, a README, a Python gitignore, and an MIT License.
+<li>Create your own copy of the <a href="https://github.com/MEDS-eds-220/arctic-report-branching-template"><code>arctic-report-branching-template</code> repository</a>. This is a <em>template repository</em>: it already has the notebook <code>arctic-communities-exploration.ipynb</code>, the script <code>arctic_report.py</code>, a README, and a Python gitignore.</li>
+</ol>
 <ul>
 <li>On the template’s GitHub page, click <strong>Use this template</strong> &gt; <strong>Create a new repository</strong>.</li>
-<li>Select your GitHub account as the owner and name the repository <code>arctic-map-branching</code>.</li>
+</ul>
+<p><img src="images/template-repository.png" class="img-fluid"></p>
+<ul>
+<li>Select your GitHub account as the owner and name the repository <code>arctic-report-branching</code>.</li>
 <li>Click <strong>Create repository</strong>.</li>
-</ul></li>
+</ul>
+<ol start="2" type="1">
 <li>Add your partner as a collaborator on your remote repository.
 <ul>
 <li>In your remote repo, navigate to <strong>Settings</strong>.</li>
@@ -355,13 +367,13 @@ div.csl-indent {
 <section id="partner-2" class="level3">
 <h3 class="anchored" data-anchor-id="partner-2"><strong>Partner 2:</strong></h3>
 <ol type="1">
-<li><p>Check your email for the invitation to the <code>arctic-map-branching</code> repository your partner added you as a collaborator to. Accept the invitation.</p></li>
-<li><p>Clone the <code>arctic-map-branching</code> repository in your EDS 220 folder.</p></li>
+<li><p>Check your email for the invitation to the <code>arctic-report-branching</code> repository your partner added you as a collaborator to. Accept the invitation.</p></li>
+<li><p>Clone the <code>arctic-report-branching</code> repository in your EDS 220 folder.</p></li>
 </ol>
 </section>
 <section id="get-started" class="level3">
 <h3 class="anchored" data-anchor-id="get-started">Get started</h3>
-<p>Complete exercises 1 to 3 together on Partner #1’s computer. Don’t worry, Partner #2, since you are a collaborator, you have access to this repository like it is your own!</p>
+<p><strong>Complete exercises 1 and 2 together on Partner #1’s computer.</strong> Don’t worry, Partner #2, since you are a collaborator, you have access to this repository like it is your own!</p>
 </section>
 </div>
 </div>
@@ -375,34 +387,40 @@ div.csl-indent {
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-body-container">
-<p>This is the same data we used in the lesson on merging data.</p>
-<p>The first dataset is a <a href="https://search.dataone.org/view/doi%3A10.18739%2FA28S4JQ80">list of Arctic communities and their location</a> <span class="citation" data-cites="brook_approximate_2023"><a href="#ref-brook_approximate_2023" role="doc-biblioref">[1]</a></span> created by the <a href="https://www.anthc.org">Alaska Native Tribal Health Consortium</a>. It includes communities at or above 55°N with at least 10,000 people (500 in Alaska), as of 2022.</p>
-<p>The second dataset is <a href="https://www.naturalearthdata.com/downloads/50m-cultural-vectors/">Natural Earth’s medium-scale cultural boundaries data for countries (1:50m)</a> <span class="citation" data-cites="natural_earth_admin0_50m"><a href="#ref-natural_earth_admin0_50m" role="doc-biblioref">[2]</a></span>.</p>
-<p>The third dataset is a CSV file with the country codes and names of the countries in the Arctic communities dataset, created for the lesson on merging data.</p>
-<p>The notebook and the script read all three datasets directly from their URLs, so you don’t need to download any data.</p>
+<p>This is the same Arctic communities data we used in the lesson on merging data.</p>
+<p>The dataset is a <a href="https://search.dataone.org/view/doi%3A10.18739%2FA28S4JQ80">list of Arctic communities and their location</a> <span class="citation" data-cites="brook_approximate_2023"><a href="#ref-brook_approximate_2023" role="doc-biblioref">[1]</a></span> created by the <a href="https://www.anthc.org">Alaska Native Tribal Health Consortium</a>. It includes communities at or above 55°N with at least 10,000 people (500 in Alaska), as of 2022. Each country is identified by a two-letter code, for example <code>RU</code> for Russia and <code>SE</code> for Sweden. All the communities with code <code>US</code> are in Alaska.</p>
+<p>The notebook and the script read the data directly from its URL, so you don’t need to download any data.</p>
 </div>
 </div>
 </div>
 </section>
-<section id="read-predict-and-run-the-notebook" class="level2">
-<h2 class="anchored" data-anchor-id="read-predict-and-run-the-notebook">1. Read, predict, and run the notebook</h2>
-<p>The <code>arctic-map-exploration.ipynb</code> notebook explores how to make a map of the number of Arctic communities per country, showing only the region the data covers. The notebook is written as exploration: it has no explanations and no comments.</p>
-<p>Go through the notebook one cell at a time. <strong>Don’t run a cell until you have made your prediction!</strong> For each cell:</p>
+<section id="from-notebook-to-script" class="level2">
+<h2 class="anchored" data-anchor-id="from-notebook-to-script">1. From notebook to script</h2>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<p>Complete this exercise together on Partner #1’s computer.</p>
+</div>
+</div>
+</div>
+<p>The <code>arctic-communities-exploration.ipynb</code> notebook takes a first look at the Arctic communities data. The <code>arctic_report.py</code> script has only the code needed to print a short report about the data.</p>
 <ol type="a">
-<li><p>Read the code together and add comments explaining what it does. Look up any function or method you haven’t seen before in its documentation.</p></li>
-<li><p>Below the cell, add a markdown cell with your prediction of its output. Will it print something? Return a data frame? Make a plot? What do you expect it to look like?</p></li>
-<li><p>Run the cell and compare its output with your prediction. If your prediction was off, update your comments.</p></li>
-</ol>
-<p style="text-align: center;">
-<strong>Commit and push your annotated notebook to your remote repository!</strong>
-</p>
-</section>
-<section id="find-the-steps-needed-for-the-final-map" class="level2">
-<h2 class="anchored" data-anchor-id="find-the-steps-needed-for-the-final-map">2. Find the steps needed for the final map</h2>
-<p>Not every cell in the notebook is needed to make the final map. Some cells check the data or show intermediate results.</p>
-<ol type="a">
-<li><p>In a markdown cell at the end of the notebook, list the cells that are needed to produce the final map.</p></li>
-<li><p>For the cells that are <em>not</em> needed, write down what they were for. Was it useful to run them anyway?</p></li>
+<li><p>Open the notebook and go through it one cell at a time. <strong>Don’t run a cell until you have made your prediction!</strong> For each cell:</p>
+<ol type="1">
+<li>Read the code together and discuss what it does.</li>
+<li>Predict its output. Will it print a number? Return a data frame? Make a plot?</li>
+<li>Run the cell and compare its output with your prediction.</li>
+</ol></li>
+<li><p>Not every cell in the notebook is needed for the report. Some cells check the data or show intermediate results. Which cells would you keep in a script whose only job is to print the number of communities, the countries with the most communities, and the largest community in Alaska?</p></li>
+<li><p>Open <code>arctic_report.py</code>. Compare it with your discussion from part b:</p>
+<ul>
+<li>Which notebook cells made it into the script?</li>
+<li>What is in the script that is not in the notebook?</li>
+<li>In the notebook, the output of the last line of a cell shows up below it. What does the script use instead to show its results?</li>
+</ul></li>
 </ol>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -410,35 +428,122 @@ div.csl-indent {
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Comprehension check
+<span class="screen-reader-only">Tip</span>Comprehension check
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>If you wanted to remake the map next year with an updated communities dataset, which cells would you need to run? How would you make sure you didn’t skip one?</p>
+<p>In the notebook, the country <code>'US'</code> and the number of countries <code>5</code> are typed directly in the code. Where are these values in the script? Why might it be useful to keep them there?</p>
 </div>
 </div>
 </section>
 <section id="run-the-script" class="level2">
-<h2 class="anchored" data-anchor-id="run-the-script">3. Run the script</h2>
-<p>The <code>arctic_map.py</code> script has only the code needed to make the final map. A script runs from top to bottom with a single command.</p>
-<ol type="a">
-<li>Open <code>arctic_map.py</code>. Compare it with your list from exercise 2:</li>
-</ol>
-<ul>
-<li>Which notebook cells made it into the script?</li>
-<li>What is in the script that is not in the notebook? Look at the top of the file and at the last lines.</li>
-</ul>
-<ol start="2" type="a">
-<li>Run the script from the terminal:</li>
-</ol>
+<h2 class="anchored" data-anchor-id="run-the-script">2. Run the script</h2>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<p>Complete this exercise together on Partner #1’s computer.</p>
+</div>
+</div>
+</div>
+<p>A script runs from top to bottom with a single command. Let’s run it from the terminal:</p>
 <ol type="1">
 <li><p>Open a terminal and activate the course environment:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>conda activate eds220-env</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div></li>
-<li><p>Navigate to your <code>arctic-map-branching</code> directory using <code>cd</code>.</p></li>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>conda activate eds220-env</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
+<li><p>Navigate to your <code>arctic-report-branching</code> directory using <code>cd</code>.</p></li>
 <li><p>Run the script:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>python arctic_map.py</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>After a few seconds you should see the message <code>Map saved to arctic_map.png</code>.</p></li>
-<li><p>Open <code>arctic_map.png</code> from the file browser.</p></li>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>python arctic_report.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>After a few seconds you should see the report in the terminal. <!-- 
+ ```default
+ ARCTIC COMMUNITIES REPORT
+
+ Total number of communities: 1424
+ Total population: 90751517
+
+ Top 5 countries by number of communities:
+ country
+ RU    774
+ SE    133
+ US    115
+ FI     98
+ GB     96
+ dtype: int64
+
+ Number of communities in US: 115
+ Largest community in US: Anchorage
+ Population: 291826
+ ``` --></p></li>
+<li><p>Run <code>git status</code>. Running the script didn’t create or change any files: the report only shows up in the terminal. If the notebook is listed as modified, it’s because running it saved its outputs. Commit and push the notebook so you both start from the same version of <code>main</code>.</p></li>
+</ol>
+<p style="text-align: center;">
+<strong>From now on you will make all changes in the script, not in the notebook.</strong>
+</p>
+<div class="callout callout-style-simple callout-important no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Partner 1:</strong> Make sure you have committed and pushed all your changes to the remote repository.</p>
+<p><strong>Partner 2:</strong> Run <code>git pull</code> after partner 1 pushes the updates.</p>
+<p><strong>Partner 1 &amp; 2:</strong> Verify your local repositories are up to date with the remote (run <code>git pull</code>).</p>
+</div>
+</div>
+</div>
+</section>
+<section id="branching" class="level2">
+<h2 class="anchored" data-anchor-id="branching">3. Branching</h2>
+<p>It’s time to practice some branching! A branch gives you an isolated environment to make changes without immediately affecting the <code>main</code> branch. This lets several people work on the same code <em>at the same time</em> without overwriting each other’s work.</p>
+<p>In this exercise both partners will change the script at the same time, each on their own branch, and then review and merge each other’s changes. <!-- 
+| | Partner 1 | Partner 2 |
+|------|------|------|
+| Branch | `partner1-branch` | `partner2-branch` |
+| Change | Total population `print()` (section **2. Overview**) | Last `print()` statement (end of the script) | --></p>
+<p>From now on, <strong>each partner works on their own computer</strong>.</p>
+<section id="a-both-partners-create-your-branch" class="level3">
+<h3 class="anchored" data-anchor-id="a-both-partners-create-your-branch">3.a Both partners: create your branch</h3>
+<ol type="1">
+<li>In the terminal, navigate to your <code>arctic-report-branching</code> directory. Make sure you are on the <code>main</code> branch and have the latest changes:</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>git checkout main</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>git pull</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ol start="2" type="1">
+<li>Create a new branch to make edits on with the following command. This command is creating a new branch and calling it <code>partner1-branch</code> (or <code>partner2-branch</code>). Be sure to update “partner1” or “partner2” with your name.</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>git checkout -b partner1-branch</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ol start="3" type="1">
+<li>Double check that you are on your new branch. Run the following code in the terminal. If it returns an asterisk (*) next to your new branch name, you are on your new branch!</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>git branch</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The output should look something like this:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>* partner1-branch</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>main</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ol start="4" type="1">
+<li>Set the upstream remote branch</li>
+</ol>
+<p>Before pushing, you need to set the upstream branch. This sets up a tracking relationship between your local branch and your remote branch. You will only need to set this up once for each individual branch you make.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>git push --set-upstream origin partner1-branch</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="b-make-your-change" class="level3">
+<h3 class="anchored" data-anchor-id="b-make-your-change">3.b Make your change</h3>
+<ol type="1">
+<li>Make your change in <code>arctic_report.py</code>:</li>
+</ol>
+<ul>
+<li><p><strong>Partner 1:</strong> In the <strong>2. Overview</strong> section, update the <code>print()</code> statement for the total population so it uses an f-string and separates the digits with commas. Instead of <code>Total population: 90751517</code>, the report should show <code>Total population: 90,751,517</code>.</p></li>
+<li><p><strong>Partner 2:</strong> At the end of the script, update the last <code>print()</code> statement so it uses an f-string and separates the digits of the population with commas. Instead of <code>Population: 291826</code>, the report should show <code>Population: 291,826</code>.</p></li>
+</ul>
+<ol start="2" type="1">
+<li>Activate <code>eds220-env</code> in your terminal and run the script. Check that the report shows your change.</li>
+</ol>
+</section>
+<section id="c-both-partners-commit-changes" class="level3">
+<h3 class="anchored" data-anchor-id="c-both-partners-commit-changes">3.c Both partners: commit changes</h3>
+<ol type="1">
+<li><p>Run <code>git status</code>. Only <code>arctic_report.py</code> should be listed as modified.</p></li>
+<li><p>Commit <code>arctic_report.py</code> and push your changes.</p></li>
 </ol>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -446,24 +551,124 @@ Comprehension check
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Comprehension check
+<span class="screen-reader-only">Tip</span>Comprehension check
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Running the script did not show the map in the terminal. Where did the map go? What would happen if you ran the script without activating <code>eds220-env</code> first?</p>
+<p>Where did you just push your changes to? Where do you need to go to check the changes you just made on your remote repository?</p>
 </div>
 </div>
-<ol start="3" type="a">
-<li>Add the map to your repository: commit and push <code>arctic_map.png</code>.</li>
-</ol>
-<p style="text-align: center;">
-<strong>From now on you will make all changes in the script, not in the notebook.</strong>
-</p>
 </section>
-<section id="branching" class="level2">
-<h2 class="anchored" data-anchor-id="branching">4. Branching</h2>
-<p>It’s time to practice some branching! A branch gives you an isolated environment to make changes without immediately affecting the <code>main</code> branch. This lets several people work on the same code <em>at the same time</em> without overwriting each other’s work.</p>
-<p>In this exercise both partners will change the script at the same time, each on their own branch, and then review and merge each other’s changes:</p>
+<section id="d-both-partners-create-a-pull-request" class="level3">
+<h3 class="anchored" data-anchor-id="d-both-partners-create-a-pull-request">3.d Both partners: create a pull request!</h3>
+<p>You now have three branches: <code>main</code>, with the original script, and one branch for each of your changes. We want to merge the changes from both branches into <code>main</code>. To do so, each of you will create a pull request.</p>
+<ol type="1">
+<li>Navigate to the remote repository on github.com</li>
+<li>Click on the pull request icon</li>
+<li>Click “New Pull Request”</li>
+<li>In the compare changes tab, merge your branch into the main branch</li>
+</ol>
+<p><img src="../discussion-sections/images/pull_request.png" class="img-fluid"></p>
+<ol start="5" type="1">
+<li>Click “Create Pull Request”</li>
+</ol>
+<p><strong>Don’t merge your own pull request!</strong> Your partner will review it first.</p>
+</section>
+<section id="e-partner-2-review-your-partners-pull-request" class="level3">
+<h3 class="anchored" data-anchor-id="e-partner-2-review-your-partners-pull-request">3.e Partner 2: review your partner’s pull request</h3>
+<ol type="1">
+<li>Open your partner’s pull request and go to the “Files changed” tab. GitHub shows the lines that were removed in red and the lines that were added in green.</li>
+<li>Click “Review changes”, write a short comment about the change, select “Approve”, and click “Submit review”.</li>
+<li>Go back to the “Conversation” tab. GitHub will compare the branch with main and make sure there are no conflicts. If there are no conflicts, a “Merge pull request” option will appear. Click on this.</li>
+<li>Write a commit message that encompasses the changes you are merging into the main branch</li>
+<li>Finally, click “Confirm merge”. You have just merged your partner’s branch into main!</li>
+<li>Once the pull request is merged, GitHub shows a “Delete branch” button. Click on it to delete your partner’s branch from the remote repository. Its changes are already in <code>main</code>, so we don’t need the branch anymore.</li>
+</ol>
+</section>
+<section id="f-partner-1-review-your-partners-pull-request" class="level3">
+<h3 class="anchored" data-anchor-id="f-partner-1-review-your-partners-pull-request">3.f Partner 1: review your partner’s pull request</h3>
+<p>Repeat the previous steps to review and merge Partner 2’s pull request.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Comprehension check
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Whichever pull request was merged second was created <em>before</em> the first one was merged, so its branch doesn’t have your partner’s change. Why could GitHub still merge it without a conflict? What do you think would have happened if you had both changed the same line?</p>
+</div>
+</div>
+</section>
+</section>
+<section id="run-the-updated-script" class="level2">
+<h2 class="anchored" data-anchor-id="run-the-updated-script">4. Run the updated script</h2>
+<p><code>main</code> on GitHub now has both of your changes. Let’s get them in your local repositories.</p>
+<p><strong>Both partners:</strong></p>
+<ol type="1">
+<li>Switch to <code>main</code> and get the merged changes:</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>git checkout main</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>git pull</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ol start="2" type="1">
+<li><p>Open <code>arctic_report.py</code> and check that it has both changes.</p></li>
+<li><p>Activate <code>eds220-env</code> and run the script. The report should have both of your changes.</p></li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Comprehension check
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Each of you changed a different line of the script, and the report now has both of your changes. Compare it with the report you got in exercise 2: which lines of the report changed, and whose change caused each one?</p>
+</div>
+</div>
+</section>
+<section id="clean-your-workspace" class="level2">
+<h2 class="anchored" data-anchor-id="clean-your-workspace">5. Clean your workspace</h2>
+<p>Deleting a branch on GitHub only deletes the remote branch. Your local branch is still in your local repository, together with a reference to the remote branch that no longer exists. Let’s clean them up.</p>
+<p><strong>Both partners:</strong></p>
+<ol type="1">
+<li>Check which branches you have. The <code>-a</code> option lists both your local branches and the references to remote branches:</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>git branch -a</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>You should still see your branch, for example <code>partner1-branch</code>, and <code>remotes/origin/partner1-branch</code>, even though you deleted it on GitHub.</p>
+<ol start="2" type="1">
+<li><p>Make sure you are on the <code>main</code> branch. You can’t delete the branch you are on!</p></li>
+<li><p>Delete your local branch:</p></li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>git branch -d partner1-branch</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The <code>-d</code> option only deletes a branch whose changes have already been merged. Since you merged your branch into <code>main</code> on GitHub and ran <code>git pull</code>, git will delete it.</p>
+<ol start="4" type="1">
+<li>Remove the references to the branches you deleted on GitHub:</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>git fetch --prune</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ol start="5" type="1">
+<li>Run <code>git branch -a</code> again. Now you should only see <code>main</code> and the references to the remote <code>main</code>.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Comprehension check
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Why is it a good idea to delete a branch once its changes are merged? What would you do if you wanted to make a new change to the script?</p>
+</div>
+</div>
+</section>
+<section id="optional-extension-one-more-round" class="level2">
+<h2 class="anchored" data-anchor-id="optional-extension-one-more-round">6. Optional extension: one more round</h2>
+<p>If you have time, practice the whole branching cycle once more, this time on your own. Look back at exercises 3 to 5 if you get stuck.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -480,71 +685,26 @@ Comprehension check
 <tbody>
 <tr class="odd">
 <td>Branch</td>
-<td><code>partner1-branch</code></td>
-<td><code>partner2-branch</code></td>
+<td><code>partner1-settings</code></td>
+<td><code>partner2-settings</code></td>
 </tr>
 <tr class="even">
 <td>Change</td>
-<td>Color and size of the community points, and the caption (section <strong>5. Make the map</strong>)</td>
-<td>Colormap of the countries (section <strong>Settings</strong>)</td>
+<td>Value of <code>COUNTRY</code> (section <strong>Settings</strong>), for example <code>'SE'</code></td>
+<td>Value of <code>TOP_N</code> (section <strong>Settings</strong>), for example <code>3</code></td>
 </tr>
 </tbody>
 </table>
-<p>From now on, <strong>each partner works on their own computer</strong>.</p>
-<section id="both-partners-create-your-branch" class="level3">
-<h3 class="anchored" data-anchor-id="both-partners-create-your-branch">Both partners: create your branch</h3>
+<p><strong>Both partners:</strong></p>
 <ol type="1">
-<li>In the workbench terminal, navigate to your <code>arctic-map-branching</code> directory. Make sure you are on the <code>main</code> branch and have the latest changes:</li>
-</ol>
-<div class="sourceCode" id="cb3"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>git checkout main</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>git pull</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<ol start="2" type="1">
-<li>Create a new branch to make edits on with the following command. This command is creating a new branch and calling it <code>partner1-branch</code> (or <code>partner2-branch</code>). Be sure to update “partner1” or “partner2” with your name.</li>
-</ol>
-<div class="sourceCode" id="cb4"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>git checkout -b partner1-branch</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<ol start="3" type="1">
-<li>Double check that you are on your new branch. Run the following code in the terminal. If it returns an asterisk (*) next to your new branch name, you are on your new branch!</li>
-</ol>
-<div class="sourceCode" id="cb5"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>git branch</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>The output should look something like this:</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>* partner1-branch</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>main</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<ol start="4" type="1">
-<li>Set the upstream remote branch</li>
-</ol>
-<p>Before pushing, you need to set the upstream branch. This sets up a tracking relationship between your local branch and your remote branch. You will only need to set this up once for each individual branch you make.</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>git push --set-upstream origin partner1-branch</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</section>
-<section id="both-partners-make-your-change" class="level3">
-<h3 class="anchored" data-anchor-id="both-partners-make-your-change">Both partners: make your change</h3>
-<ol type="1">
-<li>Make your change in <code>arctic_map.py</code>:</li>
-</ol>
-<ul>
-<li><p><strong>Partner 1:</strong> In the <strong>5. Make the map</strong> section, change the color and size of the community points so they stand out against the countries. You can find color names in the <a href="https://matplotlib.org/stable/gallery/color/named_colors.html">matplotlib named colors</a>. The caption says the communities are “shown as orange points”: update it to match your new color.</p></li>
-<li><p><strong>Partner 2:</strong> In the <strong>Settings</strong> section at the top, change the value of <code>CMAP</code> to a different sequential colormap from the <a href="https://matplotlib.org/stable/users/explain/colors/colormaps.html#sequential">matplotlib colormaps</a>.</p></li>
-</ul>
-<ol start="2" type="1">
-<li><p>Activate <code>eds220-env</code> in your terminal and run the script. Open <code>arctic_map.png</code> to check your change.</p></li>
-<li><p><strong>Don’t commit the map on your branch.</strong> Discard the changes to it with:</p></li>
-</ol>
-<div class="sourceCode" id="cb8"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>git restore arctic_map.png</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Why not commit the map?
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Both of you are changing the map at the same time. Git can combine changes to different lines of a text file like <code>arctic_map.py</code>, but it can’t combine two versions of an image. If you both committed <code>arctic_map.png</code>, the second pull request would have a merge conflict. We don’t need to commit it anyway: the map is an <em>output</em> of the script, so once both changes are in <code>main</code> we can make it again by running the script.</p>
-</div>
-</div>
-<ol start="4" type="1">
-<li><p>Run <code>git status</code>. Only <code>arctic_map.py</code> should be listed as modified.</p></li>
-<li><p>Commit <code>arctic_map.py</code> with an informative message and push your changes with <code>git push</code>.</p></li>
+<li>Make sure you are on <code>main</code> and have the latest changes.</li>
+<li>Create your new branch and set its upstream remote branch.</li>
+<li>Make your change in <code>arctic_report.py</code>. You can find the country codes in the ranking the script prints, or in the notebook.</li>
+<li>Run the script and check that the report shows your change.</li>
+<li>Commit and push your change, and create a pull request.</li>
+<li>Review and merge your partner’s pull request, then delete their branch on GitHub.</li>
+<li>Switch to <code>main</code>, pull the merged changes, and run the script. The report should have both of your changes.</li>
+<li>Clean your workspace: delete your local branch and the references to the deleted remote branches.</li>
 </ol>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -552,91 +712,21 @@ Why not commit the map?
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Comprehension check
+<span class="screen-reader-only">Tip</span>Comprehension check
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Where did you just push your changes to? Where do you need to go to check the changes you just made on your remote repository?</p>
-</div>
-</div>
-</section>
-<section id="both-partners-create-a-pull-request" class="level3">
-<h3 class="anchored" data-anchor-id="both-partners-create-a-pull-request">Both partners: create a pull request!</h3>
-<p>You now have three branches: <code>main</code>, with the original script, and one branch for each of your changes. We want to merge the changes from both branches into <code>main</code>. To do so, each of you will create a pull request.</p>
-<ol type="1">
-<li>Navigate to the remote repository on github.com</li>
-<li>Click on the pull request icon</li>
-<li>Click “New Pull Request”</li>
-<li>In the compare changes tab, merge your branch into the main branch</li>
-</ol>
-<p><img src="../discussion-sections/images/pull_request.png" class="img-fluid"></p>
-<ol start="5" type="1">
-<li>Click “Create Pull Request”</li>
-</ol>
-<p><strong>Don’t merge your own pull request!</strong> Your partner will review it first.</p>
-</section>
-<section id="both-partners-review-your-partners-pull-request" class="level3">
-<h3 class="anchored" data-anchor-id="both-partners-review-your-partners-pull-request">Both partners: review your partner’s pull request</h3>
-<ol type="1">
-<li>Open your partner’s pull request and go to the “Files changed” tab. GitHub shows the lines that were removed in red and the lines that were added in green.</li>
-<li>Click “Review changes”, write a short comment about the change, select “Approve”, and click “Submit review”.</li>
-<li>Go back to the “Conversation” tab. GitHub will compare the branch with main and make sure there are no conflicts. If there are no conflicts, a “Merge pull request” option will appear. Click on this.</li>
-<li>Write a commit message that encompasses the changes you are merging into the main branch</li>
-<li>Finally, click “Confirm merge”. You have just merged your partner’s branch into main!</li>
-</ol>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Comprehension check
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Whichever pull request was merged second was created <em>before</em> the first one was merged, so its branch doesn’t have your partner’s change. Why could GitHub still merge it without a conflict? What do you think would have happened if you had both changed the same line?</p>
-</div>
-</div>
-</section>
-<section id="update-the-map" class="level3">
-<h3 class="anchored" data-anchor-id="update-the-map">Update the map</h3>
-<p><code>main</code> now has both changes to the script, but <code>arctic_map.png</code> is still the original map.</p>
-<p><strong>Partner 1:</strong></p>
-<ol type="1">
-<li>Switch to <code>main</code> and get the merged changes:</li>
-</ol>
-<div class="sourceCode" id="cb9"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>git checkout main</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>git pull</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<ol start="2" type="1">
-<li>Activate <code>eds220-env</code> and run the script. Open <code>arctic_map.png</code>: it should have both of your changes.</li>
-<li>Commit and push <code>arctic_map.png</code>.</li>
-</ol>
-<p><strong>Partner 2:</strong> Once your partner has pushed the new map, switch to <code>main</code> and run <code>git pull</code> to get it.</p>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Comprehension check
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Neither of you made this map on your branch, but it has both changes. Why could we get it just by running the script? Do your two changes work well together on the map?</p>
+<p>This time you both changed the <strong>Settings</strong> section, just a few lines apart. Were you able to merge both pull requests? Why?</p>
 </div>
 </div>
 
 
 
-</section>
 </section>
 
 <div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body" data-entry-spacing="0" role="list">
 <div id="ref-brook_approximate_2023" class="csl-entry" role="listitem">
 <div class="csl-left-margin">[1] </div><div class="csl-right-inline">M. Brook, <span>“Approximate <span>Arctic</span> <span>Communities</span> and <span>Populations</span>, (latitude <span>&gt;</span>= 55, 2022).”</span> Arctic Data Center, 2023. doi: <a href="https://doi.org/10.18739/A28S4JQ80">10.18739/A28S4JQ80</a>. Available: <a href="https://arcticdata.io/catalog/view/doi:10.18739/A28S4JQ80">https://arcticdata.io/catalog/view/doi:10.18739/A28S4JQ80</a>. [Accessed: Nov. 03, 2024]</div>
-</div>
-<div id="ref-natural_earth_admin0_50m" class="csl-entry" role="listitem">
-<div class="csl-left-margin">[2] </div><div class="csl-right-inline">Natural Earth, <span>“<span>Admin 0 – Countries, 1:50m Cultural Vectors</span>.”</span> Dataset, version 5.1.1, 2022. Available: <a href="https://www.naturalearthdata.com/downloads/50m-cultural-vectors/">https://www.naturalearthdata.com/downloads/50m-cultural-vectors/</a></div>
 </div>
 </div></section></div></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -690,13 +780,14 @@ Comprehension check
       e.clearSelection();
     }
     const getTextToCopy = function(trigger) {
-        const codeEl = trigger.previousElementSibling.cloneNode(true);
-        for (const childEl of codeEl.children) {
-          if (isCodeAnnotation(childEl)) {
-            childEl.remove();
-          }
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
         }
-        return codeEl.innerText;
+      }
+      return codeEl.innerText;
     }
     const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
       text: getTextToCopy

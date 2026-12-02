@@ -14,6 +14,7 @@ This week you will work with a partner on a script that prints a short report ab
 - Run a Python script from the terminal
 - Practice git branching with a partner
 - Review and merge each other's pull requests
+- Clean up branches after merging
 
 ## Setup
 
@@ -23,12 +24,13 @@ With your partner, decide which one of you will be Partner 1 and Partner 2. Then
 ### **Partner 1:**
 
 1. Create your own copy of the [`arctic-report-branching-template` repository]({{< var ds10-template-repo >}}). This is a *template repository*: it already has the notebook `arctic-communities-exploration.ipynb`, the script `arctic_report.py`, a README, and a Python gitignore.
-    - On the template's GitHub page, click **Use this template** > **Create a new repository**.
+
+- On the template's GitHub page, click **Use this template** > **Create a new repository**.
 
 ![](images/template-repository.png)
 
-    - Select your GitHub account as the owner and name the repository `arctic-report-branching`.
-    - Click **Create repository**.
+ - Select your GitHub account as the owner and name the repository `arctic-report-branching`.
+- Click **Create repository**.
 
 2. Add your partner as a collaborator on your remote repository.
     - In your remote repo, navigate to **Settings**.
@@ -66,15 +68,19 @@ Complete this exercise together on Partner #1's computer.
 
 The `arctic-communities-exploration.ipynb` notebook takes a first look at the Arctic communities data. The `arctic_report.py` script has only the code needed to print a short report about the data.
 
-a. Open the notebook and run it one cell at a time. For each cell, briefly discuss what its output shows.
+a. Open the notebook and go through it one cell at a time. **Don't run a cell until you have made your prediction!** For each cell:
+
+    1. Read the code together and discuss what it does. 
+    2. Predict its output. Will it print a number? Return a data frame? Make a plot?
+    3. Run the cell and compare its output with your prediction.
 
 b. Not every cell in the notebook is needed for the report. Some cells check the data or show intermediate results. Which cells would you keep in a script whose only job is to print the number of communities, the countries with the most communities, and the largest community in Alaska?
 
 c. Open `arctic_report.py`. Compare it with your discussion from part b:
 
-- Which notebook cells made it into the script?
-- What is in the script that is not in the notebook? Look at the top of the file.
-- In the notebook, the output of the last line of a cell shows up below it. What does the script use instead to show its results?
+    - Which notebook cells made it into the script?
+    - What is in the script that is not in the notebook?
+    - In the notebook, the output of the last line of a cell shows up below it. What does the script use instead to show its results?
 
 :::{.callout-tip icon=true}
 # Comprehension check
@@ -103,8 +109,8 @@ A script runs from top to bottom with a single command. Let's run it from the te
     python arctic_report.py
     ```
 
-    After a few seconds you should see this report in the terminal:
-
+    After a few seconds you should see the report in the terminal.
+<!-- 
     ```default
     ARCTIC COMMUNITIES REPORT
 
@@ -123,7 +129,7 @@ A script runs from top to bottom with a single command. Let's run it from the te
     Number of communities in US: 115
     Largest community in US: Anchorage
     Population: 291826
-    ```
+    ``` -->
 
 4. Run `git status`. Running the script didn't create or change any files: the report only shows up in the terminal. If the notebook is listed as modified, it's because running it saved its outputs. Commit and push the notebook so you both start from the same version of `main`.
 
@@ -143,18 +149,18 @@ A script runs from top to bottom with a single command. Let's run it from the te
 
 It's time to practice some branching! A branch gives you an isolated environment to make changes without immediately affecting the `main` branch. This lets several people work on the same code *at the same time* without overwriting each other's work.
 
-In this exercise both partners will change the script at the same time, each on their own branch, and then review and merge each other's changes:
-
+In this exercise both partners will change the script at the same time, each on their own branch, and then review and merge each other's changes.
+<!-- 
 | | Partner 1 | Partner 2 |
 |------|------|------|
 | Branch | `partner1-branch` | `partner2-branch` |
-| Change | Value of `COUNTRY` (section **Settings**) | Value of `TOP_N` (section **Settings**) |
+| Change | Total population `print()` (section **2. Overview**) | Last `print()` statement (end of the script) | -->
 
 From now on, **each partner works on their own computer**.
 
 ### 3.a Both partners: create your branch
 
-1. In the workbench terminal, navigate to your `arctic-report-branching` directory. Make sure you are on the `main` branch and have the latest changes:
+1. In the terminal, navigate to your `arctic-report-branching` directory. Make sure you are on the `main` branch and have the latest changes:
 
 ```default
 git checkout main
@@ -190,19 +196,20 @@ git push --set-upstream origin partner1-branch
 
 ### 3.b Make your change
 
-Make your change in `arctic_report.py`:
+1. Make your change in `arctic_report.py`:
 
-- **Partner 1:** In the **Settings** section at the top, change the value of `COUNTRY` to a different two-letter country code, for example `'SE'`. You can find the codes in the ranking the script prints, or in the notebook.
+- **Partner 1:** In the **2. Overview** section, update the `print()` statement for the total population so it uses an f-string and separates the digits with commas. Instead of `Total population: 90751517`, the report should show `Total population: 90,751,517`.
 
-- **Partner 2:** In the **Settings** section at the top, change the value of `TOP_N` to list a different number of countries in the ranking, for example `3`.
+- **Partner 2:** At the end of the script, update the last `print()` statement so it uses an f-string and separates the digits of the population with commas. Instead of `Population: 291826`, the report should show `Population: 291,826`.
 
-### 3.c Both partners: run the script
 
-1. Activate `eds220-env` in your terminal and run the script. Check that the report shows your change.
+2. Activate `eds220-env` in your terminal and run the script. Check that the report shows your change.
 
-2. Run `git status`. Only `arctic_report.py` should be listed as modified.
+### 3.c Both partners: commit changes
 
-3. Commit `arctic_report.py` with an informative message and push your changes with `git push`.
+1. Run `git status`. Only `arctic_report.py` should be listed as modified.
+
+2. Commit `arctic_report.py` and push your changes.
 
 :::{.callout-tip icon=true}
 # Comprehension check
@@ -231,6 +238,7 @@ You now have three branches: `main`, with the original script, and one branch fo
 3. Go back to the "Conversation" tab. GitHub will compare the branch with main and make sure there are no conflicts. If there are no conflicts, a "Merge pull request" option will appear. Click on this.
 4. Write a commit message that encompasses the changes you are merging into the main branch
 5. Finally, click "Confirm merge". You have just merged your partner's branch into main!
+6. Once the pull request is merged, GitHub shows a "Delete branch" button. Click on it to delete your partner's branch from the remote repository. Its changes are already in `main`, so we don't need the branch anymore.
 
 ### 3.f Partner 1: review your partner's pull request
 
@@ -260,5 +268,67 @@ git pull
 
 :::{.callout-tip icon=true}
 # Comprehension check
-Each of you changed only one value in the script, but the report now uses both of your changes. Compare it with the report you got in exercise 2: which lines of the report changed, and whose change caused each one?
+Each of you changed a different line of the script, and the report now has both of your changes. Compare it with the report you got in exercise 2: which lines of the report changed, and whose change caused each one?
+:::
+
+## 5. Clean your workspace
+
+Deleting a branch on GitHub only deletes the remote branch. Your local branch is still in your local repository, together with a reference to the remote branch that no longer exists. Let's clean them up.
+
+**Both partners:**
+
+1. Check which branches you have. The `-a` option lists both your local branches and the references to remote branches:
+
+```default
+git branch -a
+```
+
+You should still see your branch, for example `partner1-branch`, and `remotes/origin/partner1-branch`, even though you deleted it on GitHub.
+
+2. Make sure you are on the `main` branch. You can't delete the branch you are on!
+
+3. Delete your local branch:
+
+```default
+git branch -d partner1-branch
+```
+
+The `-d` option only deletes a branch whose changes have already been merged. Since you merged your branch into `main` on GitHub and ran `git pull`, git will delete it.
+
+4. Remove the references to the branches you deleted on GitHub:
+
+```default
+git fetch --prune
+```
+
+5. Run `git branch -a` again. Now you should only see `main` and the references to the remote `main`.
+
+:::{.callout-tip icon=true}
+# Comprehension check
+Why is it a good idea to delete a branch once its changes are merged? What would you do if you wanted to make a new change to the script?
+:::
+
+## 6. Optional extension: one more round
+
+If you have time, practice the whole branching cycle once more, this time on your own. Look back at exercises 3 to 5 if you get stuck.
+
+| | Partner 1 | Partner 2 |
+|------|------|------|
+| Branch | `partner1-settings` | `partner2-settings` |
+| Change | Value of `COUNTRY` (section **Settings**), for example `'SE'` | Value of `TOP_N` (section **Settings**), for example `3` |
+
+**Both partners:**
+
+1. Make sure you are on `main` and have the latest changes.
+2. Create your new branch and set its upstream remote branch.
+3. Make your change in `arctic_report.py`. You can find the country codes in the ranking the script prints, or in the notebook.
+4. Run the script and check that the report shows your change.
+5. Commit and push your change, and create a pull request.
+6. Review and merge your partner's pull request, then delete their branch on GitHub.
+7. Switch to `main`, pull the merged changes, and run the script. The report should have both of your changes.
+8. Clean your workspace: delete your local branch and the references to the deleted remote branches.
+
+:::{.callout-tip icon=true}
+# Comprehension check
+This time you both changed the **Settings** section, just a few lines apart. Were you able to merge both pull requests? Why?
 :::
