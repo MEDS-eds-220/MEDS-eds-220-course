@@ -1,0 +1,903 @@
+---
+title: Creating GIFs of weekly wind direction across US counties
+subtitle: Week 10 - Discussion section
+week: 10
+image: images/wind-counties-week.png
+sidebar: false
+---
+
+Wind shapes where a fire spreads and where its smoke travels. The Palisades and Eaton fires in Los Angeles County, which we worked with in the [week 8 discussion section](ds8-eji-eaton-palisades.qmd), started on January 7, 2025 during a Santa Ana wind event, when strong winds blow from the inland deserts toward the coast. In other weeks of the year the wind in the same county blows in a different direction, and in the same week the wind in other counties blows in a different direction. A fire lit at the same place in a different week, or in the same week in a different county, sends its smoke toward different communities.
+
+Here we will use one year of daily wind data to make two GIFs. The first one shows the direction the wind blows toward in every county of the contiguous United States, with one frame per week of 2025. The second one shows the wind inside a single county, in as much detail as the data has, with one frame per week of 2025.
+
+![](images/wind-counties-2025.gif)
+
+In this discussion section, you will:
+
+- request only part of a large remote dataset
+- average wind directions over time using wind components
+- combine a raster time series with vector data
+- combine individual frames into an animated GIF
+- compare where the wind would carry smoke from the same place in different weeks
+
+## Setup
+
+:::{.callout-tip appearance="minimal"}
+1. Download the 2023 county cartographic boundary file at the 1:20,000,000 scale from the [US Census Bureau](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html). This is the direct link to the file: [`cb_2023_us_county_20m.zip`](https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_us_county_20m.zip).
+
+2. Add the file to the `data` directory in your `eds220-discussion-sections` directory. Do not unzip it.
+
+3. The notebook reads the wind data over the internet, so you will need an internet connection during the section.
+:::
+
+## General directions
+
+:::{.callout-tip appearance="minimal"}
+The steps of this activity are listed below, each with the output you should get. The layout of an output can differ slightly from the one shown here, but the numbers should match. The steps are also in the student notebook, `section10-wind-gif-STUDENTS.ipynb`, in this [repository]({{< var shared-notebooks-folder >}}). Download the notebook to your `eds220-discussion-sections` directory and complete the steps in order. You can also [view the student notebook](../discussion-sections-upcoming/wind-gif-empty.ipynb) on this website.
+:::
+
+## About the data
+
+:::{.callout-note appearance="minimal"}
+[**gridMET**](https://www.climatologylab.org/gridmet.html) is a dataset of daily surface weather for the contiguous United States on a grid with cells of 1/24 of a degree (about 4 km), from 1979 to the present [@abatzoglou_development_2013]. We will use two of its variables for 2025, both measured at 10 m above the ground:
+
+- `th`: daily mean wind direction in degrees clockwise from north. This is the direction the wind blows **from**.
+- `vs`: daily mean wind speed in meters per second.
+
+The files are on a THREDDS data server, which lets us open a file over the internet and download only the days and the grid cells we ask for.
+
+The US Census Bureau **cartographic boundary files** are simplified boundaries made for mapping [@us_census_bureau_cartographic_2023_counties]. We will use the 2023 county file at the 1:20,000,000 scale, which is smaller than 1 MB.
+
+A weekly mean of the wind near the ground is a simplification. Wind changes from hour to hour within a week, and smoke that rises also moves with the wind higher up. The wind in gridMET also comes from weather data on a coarser grid than its 4 km cells, and its wind direction only changes about every 12 km. The maps we make show the average direction of the wind near the ground, not the path of a smoke plume.
+:::
+
+## 1. Load libraries
+
+First, let's load our libraries. A GIF is a sequence of images called frames. Every frame of our GIFs is a map with counties and arrows, so we will save each frame as a figure with `matplotlib` and combine the frames with the `PIL` library.
+
+```python
+import os
+import numpy as np
+import pandas as pd
+import geopandas as gpd
+import xarray as xr
+import matplotlib.pyplot as plt
+from matplotlib.colors import ListedColormap  # To use our own list of colors in a map
+import PIL.Image  # To combine frames into a GIF
+from IPython.display import Image  # To display a GIF in the notebook
+```
+
+## 2. Access the wind data
+
+a. The two addresses below point to the gridMET wind direction and wind speed files for 2025. Use `xr.open_dataset()` to open each one.
+
+```python
+# gridMET files for 2025 on the THREDDS data server
+direction_url = "https://thredds.northwestknowledge.net/thredds/dodsC/MET/th/th_2025.nc"
+speed_url = "https://thredds.northwestknowledge.net/thredds/dodsC/MET/vs/vs_2025.nc"
+
+direction_ds = ...
+speed_ds = ...
+
+direction_ds
+```
+
+Expected output:
+
+```
+<xarray.Dataset> Size: 2GB
+Dimensions:              (lat: 585, day: 365, crs: 1, lon: 1386)
+Coordinates:
+  * lat                  (lat) float64 5kB 49.4 49.36 49.32 ... 25.11 25.07
+  * day                  (day) datetime64[ns] 3kB 2025-01-01 ... 2025-12-31
+  * crs                  (crs) float32 4B 3.0
+  * lon                  (lon) float64 11kB -124.8 -124.7 ... -67.1 -67.06
+Data variables:
+    wind_from_direction  (day, lat, lon) float64 2GB ...
+Attributes: (12/19)
+    geospatial_bounds_crs:      EPSG:4326
+    Conventions:                CF-1.6
+    geospatial_bounds:          POLYGON((-124.7666666333333 49.40000000000000...
+    geospatial_lat_min:         25.066666666666666
+    geospatial_lat_max:         49.40000000000000
+    geospatial_lon_min:         -124.7666666333333
+    ...                         ...
+    date:                       03 March 2026
+    note1:                      The projection information for this file is: ...
+    note2:                      Citation: Abatzoglou, J.T., 2013, Development...
+    note3:                      Data in slices after last_permanent_slice (1-...
+    note4:                      Data in slices after last_provisional_slice (...
+    note5:                      Days correspond approximately to calendar day...
+```
+
+b. Look at the dataset. What are its dimensions and how long is each one? What is the name of its data variable? Use the `attrs` attribute of the data variable to find its units.
+
+```python
+# Attributes of the wind direction variable
+...
+```
+
+Expected output:
+
+```
+{'units': 'Degrees Clockwise from north',
+ 'description': 'Daily mean wind direction (10m)',
+ 'long_name': 'th',
+ 'standard_name': 'th',
+ 'dimensions': 'lon lat time',
+ 'grid_mapping': 'crs',
+ 'coordinate_system': 'WGS84,EPSG:4326',
+ '_ChunkSizes': array([ 61,  98, 231], dtype=int32)}
+```
+
+c. Opening the dataset did not download the wind values. One variable has 365 x 585 x 1386 values, about 296 million. We do not need all of them, so we select before we download:
+
+- the first 364 days of the year, which make 52 complete weeks, and
+- every 6th grid cell along the latitude and along the longitude. `slice(None, None, 6)` means the same as `[::6]`. This gives a grid with cells of 1/4 of a degree, about 25 km.
+
+The `load()` method downloads the selected values into memory. About 16 MB travel over the internet for each variable, and the values take 66 MB in memory, since `xarray` converts them from integers to decimal numbers. Complete the selection for the wind speed. The name of its data variable is `wind_speed`.
+
+```python
+# Select 52 weeks and every 6th grid cell, then download
+direction = (direction_ds["wind_from_direction"]
+             .sel(day=slice("2025-01-01", "2025-12-30"))
+             .isel(lat=slice(None, None, 6), lon=slice(None, None, 6))
+             .load())
+
+speed = ...
+
+direction
+```
+
+Expected output:
+
+```
+<xarray.DataArray 'wind_from_direction' (day: 364, lat: 98, lon: 231)> Size: 66MB
+array([[[nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        ...,
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan]],
+
+       [[nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        ...,
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan]],
+
+       [[nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        ...,
+...
+        ...,
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan]],
+
+       [[nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        ...,
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan]],
+
+       [[nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        ...,
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan]]])
+Coordinates:
+  * lat      (lat) float64 784B 49.4 49.15 48.9 48.65 ... 25.9 25.65 25.4 25.15
+  * day      (day) datetime64[ns] 3kB 2025-01-01 2025-01-02 ... 2025-12-30
+  * lon      (lon) float64 2kB -124.8 -124.5 -124.3 ... -67.77 -67.52 -67.27
+Attributes:
+    units:              Degrees Clockwise from north
+    description:        Daily mean wind direction (10m)
+    long_name:          th
+    standard_name:      th
+    dimensions:         lon lat time
+    grid_mapping:       crs
+    coordinate_system:  WGS84,EPSG:4326
+    _ChunkSizes:        [ 61  98 231]
+```
+
+## 3. From direction and speed to wind components
+
+a. We want the mean wind direction of each week, but directions cannot be averaged like ordinary numbers. Take one day with wind from 350 degrees and one day with wind from 10 degrees. Both winds come from close to north.
+
+```python
+# Arithmetic mean of 350 degrees and 10 degrees
+(350 + 10) / 2
+```
+
+Expected output:
+
+```
+180.0
+```
+
+b. The arithmetic mean is 180 degrees, a wind from the south, which is the opposite of both days. To average winds we first split each wind into two components:
+
+- `u`: how fast the air moves toward the east (negative values move toward the west), and
+- `v`: how fast the air moves toward the north (negative values move toward the south).
+
+With the direction the wind comes from measured in degrees clockwise from north, the components are
+
+$$u = -\text{speed} \times \sin(\text{direction}), \qquad v = -\text{speed} \times \cos(\text{direction}).$$
+
+The minus signs are there since the direction tells us where the wind comes from, and the air moves the opposite way. `np.sin()` and `np.cos()` need the angle in radians, so we convert the direction with `np.deg2rad()` first. Complete the northward component `v`.
+
+```python
+theta = np.deg2rad(direction)  # Direction in radians
+
+u = -speed * np.sin(theta)  # Eastward component (m/s)
+v = ...  # Northward component (m/s)
+```
+
+c. Check the formulas with a wind you know the answer for. A wind of 5 m/s from the west (270 degrees) moves air toward the east. What values of `u` and `v` do you expect?
+
+```python
+# Components of a 5 m/s wind from the west (270 degrees)
+u_check = ...
+v_check = ...
+
+print("u:", round(u_check, 2))
+print("v:", round(v_check, 2))
+```
+
+Expected output:
+
+```
+u: 5.0
+v: 0.0
+```
+
+## 4. Weekly means
+
+a. Now we can average. The `resample()` method groups a time dimension into periods, in the same way as `resample()` for a `pandas.DataFrame`. Use `resample(day="7D")` followed by `mean()` to get the mean of `u` and of `v` over each period of 7 days.
+
+```python
+u_weekly = ...
+v_weekly = ...
+
+u_weekly
+```
+
+Expected output:
+
+```
+<xarray.DataArray (day: 52, lat: 98, lon: 231)> Size: 9MB
+array([[[nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        ...,
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan]],
+
+       [[nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        ...,
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan]],
+
+       [[nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        ...,
+...
+        ...,
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan]],
+
+       [[nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        ...,
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan]],
+
+       [[nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        ...,
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan],
+        [nan, nan, nan, ..., nan, nan, nan]]])
+Coordinates:
+  * lat      (lat) float64 784B 49.4 49.15 48.9 48.65 ... 25.9 25.65 25.4 25.15
+  * lon      (lon) float64 2kB -124.8 -124.5 -124.3 ... -67.77 -67.52 -67.27
+  * day      (day) datetime64[ns] 416B 2025-01-01 2025-01-08 ... 2025-12-24
+```
+
+b. How long is the `day` dimension now? Each week is labeled with its first day. Print the first three labels.
+
+```python
+# First day of the first three weeks
+...
+```
+
+Expected output:
+
+```
+array(['2025-01-01T00:00:00.000000000', '2025-01-08T00:00:00.000000000',
+       '2025-01-15T00:00:00.000000000'], dtype='datetime64[ns]')
+```
+
+## 5. County boundaries
+
+a. `gpd.read_file()` can read a zipped shapefile without unzipping it. Read the county boundaries from your `data` directory and look at the first rows.
+
+```python
+counties_fp = os.path.join("data", "cb_2023_us_county_20m.zip")
+
+counties = ...
+counties.head()
+```
+
+Expected output:
+
+```{=html}
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>STATEFP</th>
+      <th>COUNTYFP</th>
+      <th>COUNTYNS</th>
+      <th>GEOIDFQ</th>
+      <th>GEOID</th>
+      <th>NAME</th>
+      <th>NAMELSAD</th>
+      <th>STUSPS</th>
+      <th>STATE_NAME</th>
+      <th>LSAD</th>
+      <th>ALAND</th>
+      <th>AWATER</th>
+      <th>geometry</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>13</td>
+      <td>027</td>
+      <td>00345518</td>
+      <td>0500000US13027</td>
+      <td>13027</td>
+      <td>Brooks</td>
+      <td>Brooks County</td>
+      <td>GA</td>
+      <td>Georgia</td>
+      <td>06</td>
+      <td>1277341276</td>
+      <td>11955761</td>
+      <td>POLYGON ((-83.73616 31.03768, -83.57396 31.033...</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>31</td>
+      <td>095</td>
+      <td>00835869</td>
+      <td>0500000US31095</td>
+      <td>31095</td>
+      <td>Jefferson</td>
+      <td>Jefferson County</td>
+      <td>NE</td>
+      <td>Nebraska</td>
+      <td>06</td>
+      <td>1476765697</td>
+      <td>14202851</td>
+      <td>POLYGON ((-97.36869 40.35039, -96.91606 40.349...</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>51</td>
+      <td>683</td>
+      <td>01498430</td>
+      <td>0500000US51683</td>
+      <td>51683</td>
+      <td>Manassas</td>
+      <td>Manassas city</td>
+      <td>VA</td>
+      <td>Virginia</td>
+      <td>25</td>
+      <td>25493247</td>
+      <td>146287</td>
+      <td>POLYGON ((-77.52666 38.73320, -77.49545 38.770...</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>56</td>
+      <td>021</td>
+      <td>01605075</td>
+      <td>0500000US56021</td>
+      <td>56021</td>
+      <td>Laramie</td>
+      <td>Laramie County</td>
+      <td>WY</td>
+      <td>Wyoming</td>
+      <td>06</td>
+      <td>6956355036</td>
+      <td>4348083</td>
+      <td>POLYGON ((-105.27824 41.65666, -104.65334 41.6...</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>13</td>
+      <td>135</td>
+      <td>01688166</td>
+      <td>0500000US13135</td>
+      <td>13135</td>
+      <td>Gwinnett</td>
+      <td>Gwinnett County</td>
+      <td>GA</td>
+      <td>Georgia</td>
+      <td>06</td>
+      <td>1116606767</td>
+      <td>15938345</td>
+      <td>POLYGON ((-84.27117 33.95980, -84.26265 33.987...</td>
+    </tr>
+  </tbody>
+</table>
+```
+
+b. The wind data covers the contiguous United States only. The column `STUSPS` has the postal abbreviation of each state. Remove the counties in Alaska (`AK`), Hawaii (`HI`) and Puerto Rico (`PR`), and reset the index.
+
+```python
+# Keep the counties of the contiguous United States
+counties = ...
+
+print("Number of counties:", len(counties))
+```
+
+Expected output:
+
+```
+Number of counties: 3109
+```
+
+c. The wind grid uses longitude and latitude in the WGS 84 coordinate reference system (EPSG:4326). Print the name of the CRS of the counties and, if it is different, reproject the counties to EPSG:4326.
+
+```python
+print("CRS of the counties:", counties.crs.name)
+
+# Reproject the counties to the CRS of the wind grid
+counties = ...
+
+print("CRS of the counties after reprojecting:", counties.crs.name)
+```
+
+Expected output:
+
+```
+CRS of the counties: NAD83
+CRS of the counties after reprojecting: WGS 84
+```
+
+## 6. Wind for each county
+
+a. We now have a wind grid and county polygons, and we need one wind value for each county. We will take one point inside each county and read the grid cell closest to that point. This is an approximation: on our 25 km grid, the closest cell can lie outside a small county.
+
+The `representative_point()` method returns a point that is guaranteed to be inside each polygon. Run the cell below. What is the type of `points`? What do `points.x` and `points.y` hold?
+
+```python
+# One point inside each county
+points = counties.representative_point()
+
+# Longitude and latitude of the points, along a new dimension called county
+lon_points = xr.DataArray(points.x.values, dims="county")
+lat_points = xr.DataArray(points.y.values, dims="county")
+```
+
+b. When `sel()` receives `xarray.DataArray`s that share a dimension, it selects one grid cell for each pair of coordinates instead of every combination of them. The argument `method="nearest"` selects the grid cell closest to each point. Complete the selection for `v_weekly`.
+
+```python
+# Weekly wind components at the grid cell closest to each county point
+u_county = u_weekly.sel(lon=lon_points, lat=lat_points, method="nearest")
+v_county = ...
+
+u_county
+```
+
+Expected output:
+
+```
+<xarray.DataArray (day: 52, county: 3109)> Size: 1MB
+array([[ 1.89589148, -0.28204912,  4.38051384, ...,  6.2711411 ,
+        -1.52797815,  3.06253963],
+       [ 0.72786135,  2.27870724,  3.95325353, ...,  4.4870098 ,
+        -0.37041717,  1.8430148 ],
+       [ 1.45961721,  2.46753286,  2.17674035, ...,  3.85420236,
+        -0.61181954,  0.39996389],
+       ...,
+       [ 0.42553041,  0.50895971,  3.11939902, ...,  4.40014156,
+        -0.96599317,  1.68804847],
+       [-1.42958239,  1.49857391,  2.44848287, ...,  3.73259376,
+        -0.3111116 ,  1.08400349],
+       [ 3.24587206,  1.76860642,  2.47964433, ...,  5.97211906,
+        -0.27361726,  0.26977825]])
+Coordinates:
+    lat      (county) float64 25kB 30.9 40.15 38.65 41.4 ... 36.65 30.65 34.65
+    lon      (county) float64 25kB -83.52 -97.27 -77.52 ... -82.02 -101.3 -79.02
+  * day      (day) datetime64[ns] 416B 2025-01-01 2025-01-08 ... 2025-12-24
+Dimensions without coordinates: county
+```
+
+c. What are the dimensions of `u_county`? The closest grid cell can be a cell without data, for example over the ocean. Count the counties that have no wind data in the first week.
+
+```python
+# Number of counties without wind data in the first week
+...
+```
+
+Expected output:
+
+```
+1
+```
+
+d. Finally, we go back from the mean components to a direction. For a fire, the useful direction is where the wind blows **toward**, since that is where the smoke near the ground is carried. `np.arctan2(u, v)` returns the angle, clockwise from north, of the direction the air moves toward. We convert it to degrees and use `% 360` to keep the result between 0 and 360.
+
+```python
+# Direction the weekly mean wind blows toward (degrees clockwise from north)
+toward = np.rad2deg(np.arctan2(u_county, v_county)) % 360
+
+toward
+```
+
+Expected output:
+
+```
+<xarray.DataArray (day: 52, county: 3109)> Size: 1MB
+array([[123.98399931, 186.44770303, 120.04509748, ..., 104.49512303,
+        289.44871894, 116.25191639],
+       [157.38697593,  91.36268473, 116.46971892, ...,  98.78119057,
+        230.58273334, 132.25588707],
+       [116.58840164, 113.10550247,  99.73800713, ...,  86.42004846,
+        217.58175043, 157.08262544],
+       ...,
+       [156.11112521,  88.5150757 ,  84.24087119, ...,  83.44540639,
+        283.32879029, 107.62981963],
+       [274.6743037 ,  43.70016815,  52.7466799 , ...,  56.48049537,
+        350.61659078,  74.54189887],
+       [ 92.68060357,  96.89937937,  91.51235605, ...,  78.48089894,
+        349.56825408, 130.64549511]])
+Coordinates:
+    lat      (county) float64 25kB 30.9 40.15 38.65 41.4 ... 36.65 30.65 34.65
+    lon      (county) float64 25kB -83.52 -97.27 -77.52 ... -82.02 -101.3 -79.02
+  * day      (day) datetime64[ns] 416B 2025-01-01 2025-01-08 ... 2025-12-24
+Dimensions without coordinates: county
+```
+
+## 7. Map one week
+
+a. A direction in degrees is hard to read on a map, so we will group the directions into the eight compass sectors: N, NE, E, SE, S, SW, W and NW. Each sector is 45 degrees wide and is centered on its compass direction, so the N sector goes from 337.5 to 22.5 degrees. Adding 22.5 degrees to every direction moves the edges of the sectors to multiples of 45, and then `pd.cut()` can assign each direction to a sector.
+
+Run the cell below to see the sectors for the week that starts on January 8, 2025.
+
+```python
+labels = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+bins = np.arange(0, 361, 45)
+
+# One color for each compass sector
+colors = ["#257de0", "#f47230", "#00b894", "#f2a600",
+          "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+
+# Compass sector of each county for week 1 (the second week)
+sector = pd.cut((toward.isel(day=1).values + 22.5) % 360,
+                bins=bins, labels=labels, right=False)
+sector
+```
+
+Expected output:
+
+```
+['SE', 'E', 'SE', 'SE', 'SE', ..., 'E', 'SE', 'E', 'SW', 'SE']
+Length: 3109
+Categories (8, object): ['N' < 'NE' < 'E' < 'SE' < 'S' < 'SW' < 'W' < 'NW']
+```
+
+b. The function below makes the map for one week. It colors every county by its compass sector and adds arrows that show the wind at every 5th cell of our wind grid. A longer arrow is a faster and steadier wind: the arrow is the mean of the week, so days with wind in opposite directions cancel each other. Read the function and complete the two lines marked with `...`:
+
+- select week `i` of `toward`, and
+- select week `i` of `v_weekly`, with the same grid cells as `u_i`.
+
+```python
+def plot_week(i):
+    """Map the weekly mean wind of week i (0 to 51) and return the figure."""
+    week_start = pd.to_datetime(u_weekly.day.values[i])
+
+    # Compass sector of each county for week i
+    toward_i = ...
+    sector = pd.cut((toward_i + 22.5) % 360, bins=bins, labels=labels, right=False)
+
+    fig, ax = plt.subplots(figsize=(9, 5.5), layout="constrained")
+
+    # Counties colored by compass sector
+    counties.assign(toward=sector).plot(
+        ax=ax,
+        column="toward",
+        cmap=ListedColormap(colors),
+        legend=True,
+        legend_kwds={"title": "Wind blows toward", "loc": "upper center",
+                     "bbox_to_anchor": (0.5, 0.02), "ncol": 9, "frameon": False},
+        missing_kwds={"color": "lightgray", "label": "No data"},
+    )
+
+    # Arrows at every 5th cell of the wind grid
+    u_i = u_weekly.isel(day=i, lat=slice(2, None, 5), lon=slice(2, None, 5))
+    v_i = ...
+    arrows = ax.quiver(u_i.lon, u_i.lat, u_i.values, v_i.values, scale=150, width=0.002)
+    ax.quiverkey(arrows, 0.9, 0.1, 5, "5 m/s", labelpos="E")
+
+    ax.set_title(f"Weekly mean wind near the ground, week of {week_start:%B} {week_start.day}, {week_start.year}")
+    ax.set_aspect(1.25)  # One degree of longitude is shorter than one degree of latitude
+    ax.axis("off")
+
+    return fig
+```
+
+c. Use the function to map week 1, the week that starts on January 8, 2025. This is the week after the Palisades and Eaton fires started. Toward which direction does the wind blow in Southern California? Do the colors of the counties agree with the arrows?
+
+```python
+# Map of the week that starts on January 8, 2025
+fig = ...
+plt.show()
+```
+
+Expected output:
+
+![](images/wind-counties-week.png)
+
+## 8. Make the frames and the GIF
+
+a. A GIF is a sequence of images. We will save one image for each week in a new directory called `frames`. Complete the `for` loop so that it:
+
+- makes the map of week `i` with `plot_week()`,
+- saves the figure with `fig.savefig()`, and
+- closes the figure with `plt.close(fig)`, so that the 52 maps are not displayed in the notebook.
+
+```python
+# Directory for the frames
+os.makedirs("frames", exist_ok=True)
+
+n_weeks = u_weekly.sizes["day"]
+
+for i in range(n_weeks):
+    # Make the map of week i
+    ...
+    # Save the figure
+    fig.savefig(f"frames/week_{i:02d}.png", dpi=100)
+    # Close the figure
+    ...
+```
+
+b. We open the 52 frames with `PIL.Image.open()` and store them in a list. Then we call the `save()` method of the first frame, with `save_all=True` and the remaining frames in `append_images`. Look at the [documentation for saving GIF files](https://pillow.readthedocs.io/en/stable/handbook/image-file-formats.html#gif-saving). What do the `duration` and `loop` arguments do?
+
+```python
+# Open the frames in order
+frames = ...
+
+# Combine the frames into a GIF
+frames[0].save("wind_counties_2025.gif",
+               save_all=True,
+               append_images=frames[1:],
+               duration=400,
+               loop=0)
+
+Image(filename="wind_counties_2025.gif")
+```
+
+Expected output:
+
+![](images/wind-counties-2025.gif)
+
+## 9. Zoom in to one county
+
+a. Wind also changes inside a county. For the second GIF we go back to the wind data and request every grid cell inside the bounding box of one county. We start with Los Angeles County. Select it from `counties` using the `NAME` and `STUSPS` columns, and get its bounding box with the `total_bounds` attribute. The selection must have exactly one row.
+
+```python
+# Select one county
+county = ...
+print("Number of counties selected:", len(county))
+
+# Bounding box of the county
+minx, miny, maxx, maxy = ...
+print(minx, miny, maxx, maxy)
+```
+
+Expected output:
+
+```
+Number of counties selected: 1
+-118.94448099526437 32.80059716271355 -117.6463726001165 34.82254963915399
+```
+
+b. Now we select the 52 weeks and the bounding box from the datasets we opened in step 2, and download. We add 0.1 degrees on every side to see the wind just outside the county. Look at `direction_ds.lat`. Why does the latitude slice go from `maxy` to `miny`? Complete the selection for the wind speed.
+
+```python
+# Select 52 weeks and the bounding box of the county, then download
+direction_local = (direction_ds["wind_from_direction"]
+                   .sel(day=slice("2025-01-01", "2025-12-30"),
+                        lat=slice(maxy + 0.1, miny - 0.1),
+                        lon=slice(minx - 0.1, maxx + 0.1))
+                   .load())
+
+speed_local = ...
+
+direction_local
+```
+
+Expected output:
+
+```
+<xarray.DataArray 'wind_from_direction' (day: 364, lat: 53, lon: 36)> Size: 6MB
+array([[[102.,  98.,  98., ...,  17.,  19.,  19.],
+        [ 48.,  46.,  46., ...,  22.,  36.,  36.],
+        [ 48.,  46.,  46., ...,  22.,  36.,  36.],
+        ...,
+        [ nan,  nan,  nan, ...,  nan,  nan,  nan],
+        [ nan,  nan,  nan, ...,  nan,  nan,  nan],
+        [ nan,  nan,  nan, ...,  nan,  nan,  nan]],
+
+       [[117., 115., 115., ...,  34.,  35.,  35.],
+        [ 93.,  67.,  67., ...,  49.,  45.,  45.],
+        [ 93.,  67.,  67., ...,  49.,  45.,  45.],
+        ...,
+        [ nan,  nan,  nan, ...,  nan,  nan,  nan],
+        [ nan,  nan,  nan, ...,  nan,  nan,  nan],
+        [ nan,  nan,  nan, ...,  nan,  nan,  nan]],
+
+       [[272., 276., 276., ..., 234., 234., 234.],
+        [226., 218., 218., ..., 229., 235., 235.],
+        [226., 218., 218., ..., 229., 235., 235.],
+        ...,
+...
+        ...,
+        [ nan,  nan,  nan, ...,  nan,  nan,  nan],
+        [ nan,  nan,  nan, ...,  nan,  nan,  nan],
+        [ nan,  nan,  nan, ...,  nan,  nan,  nan]],
+
+       [[108., 111., 111., ...,  50.,  50.,  50.],
+        [ 72.,  53.,  53., ...,  50.,  51.,  51.],
+        [ 72.,  53.,  53., ...,  50.,  51.,  51.],
+        ...,
+        [ nan,  nan,  nan, ...,  nan,  nan,  nan],
+        [ nan,  nan,  nan, ...,  nan,  nan,  nan],
+        [ nan,  nan,  nan, ...,  nan,  nan,  nan]],
+
+       [[124., 127., 127., ...,  21.,  22.,  22.],
+        [103.,  86.,  86., ...,  39.,  35.,  35.],
+        [103.,  86.,  86., ...,  39.,  35.,  35.],
+        ...,
+        [ nan,  nan,  nan, ...,  nan,  nan,  nan],
+        [ nan,  nan,  nan, ...,  nan,  nan,  nan],
+        [ nan,  nan,  nan, ...,  nan,  nan,  nan]]])
+Coordinates:
+  * lat      (lat) float64 424B 34.9 34.86 34.82 34.78 ... 32.82 32.78 32.73
+  * day      (day) datetime64[ns] 3kB 2025-01-01 2025-01-02 ... 2025-12-30
+  * lon      (lon) float64 288B -119.0 -119.0 -118.9 ... -117.6 -117.6 -117.6
+Attributes:
+    units:              Degrees Clockwise from north
+    description:        Daily mean wind direction (10m)
+    long_name:          th
+    standard_name:      th
+    dimensions:         lon lat time
+    grid_mapping:       crs
+    coordinate_system:  WGS84,EPSG:4326
+    _ChunkSizes:        [ 61  98 231]
+```
+
+c. Before making maps, look at the values. The cell below prints the wind direction on January 8, 2025 for the first 18 grid cells of the first row of the grid, which is the northernmost row. Each cell is about 4 km wide. What do you notice about neighboring values?
+
+```python
+# Wind direction along the first row of the grid on January 8, 2025
+direction_local.sel(day="2025-01-08").isel(lat=0).values[:18]
+```
+
+Expected output:
+
+```
+array([88., 86., 86., 86., 86., 86., 86., 91., 91., 91., 87., 87., 87.,
+       65., 65., 65., 54., 54.])
+```
+
+d. We need the weekly mean components again. Instead of copying the code from before, write a function that takes a wind direction and a wind speed and returns the weekly means of `u` and `v`.
+
+```python
+def weekly_components(direction, speed):
+    """Return the weekly means of the eastward (u) and northward (v) wind components."""
+    ...
+
+    return u_weekly, v_weekly
+
+
+u_local, v_local = weekly_components(direction_local, speed_local)
+```
+
+e. The function below maps one week of wind inside the county. The color of an arrow is the speed of the weekly mean wind. The wind direction repeats in blocks of 3 x 3 grid cells, so the function draws one arrow for every 3rd grid cell (about 12 km). Read the function and run the cell.
+
+```python
+step = 3  # Draw one arrow for every 3rd grid cell
+
+
+def plot_county_week(i):
+    """Map the weekly mean wind of week i (0 to 51) around the county and return the figure."""
+    week_start = pd.to_datetime(u_local.day.values[i])
+    county_name = county["NAMELSAD"].iloc[0]
+
+    # Wind components and speed for week i
+    u_i = u_local.isel(day=i, lat=slice(None, None, step), lon=slice(None, None, step))
+    v_i = v_local.isel(day=i, lat=slice(None, None, step), lon=slice(None, None, step))
+    speed_i = np.sqrt(u_i**2 + v_i**2)
+
+    fig, ax = plt.subplots(figsize=(6, 6), layout="constrained")
+
+    # County boundary
+    county.boundary.plot(ax=ax, color="black", linewidth=1)
+
+    # Arrows colored by wind speed
+    arrows = ax.quiver(u_i.lon, u_i.lat, u_i.values, v_i.values, speed_i.values,
+                       cmap="viridis", clim=(0, 10), scale=100, width=0.006)
+    fig.colorbar(arrows, ax=ax, shrink=0.6, label="Speed of the weekly mean wind (m/s)")
+
+    ax.set_title(f"{county_name}, week of {week_start:%B} {week_start.day}, {week_start.year}")
+    ax.set_xlabel("Longitude")
+    ax.set_ylabel("Latitude")
+
+    return fig
+
+
+# Map of the week that starts on January 8, 2025
+fig = plot_county_week(1)
+plt.show()
+```
+
+Expected output:
+
+![](images/wind-county-week.png)
+
+f. Make the frames and the GIF for the county, following step 8. Save the frames in a new directory called `frames_county`.
+
+```python
+# Directory for the frames
+...
+
+# Make and save one frame for each week
+...
+
+# Open the frames in order
+frames = ...
+
+# Combine the frames into a GIF
+...
+
+Image(filename="wind_county_2025.gif")
+```
+
+Expected output:
+
+![](images/wind-county-2025.gif)
+
+## 10. Discussion
+
+a. Compare the week of January 8 with the week of July 2 in the county GIF (`plot_county_week(1)` and `plot_county_week(26)`). If a fire started at the same place in each of these two weeks, toward where would the wind carry the smoke near the ground? Which communities are in that direction?
+
+b. Is the wind the same everywhere inside the county in a given week? Where is it fastest?
+
+c. Change the county to one you know in the contiguous United States, rerun the cells of step 9 and compare its GIF with the one for Los Angeles County.
+
+d. We averaged the wind over a week and we used the wind near the ground. What do these two choices hide about where smoke goes?
