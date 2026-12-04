@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Creating a GIF of weekly wind in Los Angeles County – EDS 220 - Working with Environmental Datasets</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-158031087360bce0ff56dc785ce39e06.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">EDS 220 - Working with Environmental Datasets</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../setup/setup-landing.html"> 
+<span class="menu-text">setup</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-week-by-week" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">week by week</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-week-by-week">    
+        <li>
+    <a class="dropdown-item" href="../week-by-week/previous-years.html">
+ <span class="dropdown-text">past years</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../week-by-week/weekly-descriptions/week-0-2026.html">
+ <span class="dropdown-text">week 0</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../week-by-week/weekly-descriptions/week-1-2026.html">
+ <span class="dropdown-text">week 1</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../week-by-week/weekly-descriptions/week-2-2026.html">
+ <span class="dropdown-text">week 2</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../week-by-week/weekly-descriptions/week-3-2026.html">
+ <span class="dropdown-text">week 3</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../week-by-week/weekly-descriptions/week-4-2026.html">
+ <span class="dropdown-text">week 4</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../week-by-week/weekly-descriptions/week-5-2026.html">
+ <span class="dropdown-text">week 5</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../week-by-week/weekly-descriptions/week-6-2026.html">
+ <span class="dropdown-text">week 6</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../week-by-week/weekly-descriptions/week-7-2026.html">
+ <span class="dropdown-text">week 7</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../week-by-week/weekly-descriptions/week-8-2026.html">
+ <span class="dropdown-text">week 8</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../week-by-week/weekly-descriptions/week-9-2026.html">
+ <span class="dropdown-text">week 9</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../week-by-week/weekly-descriptions/week-10-2026.html">
+ <span class="dropdown-text">week 10</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../book/preface.html"> 
+<span class="menu-text">notes</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../discussion-sections/discussion-sections-listing.html"> 
+<span class="menu-text">discussion sections</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-assignments" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">assignments</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-assignments">    
+        <li>
+    <a class="dropdown-item" href="../assignments/assignment1.html">
+ <span class="dropdown-text">assignment 1</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../assignments/assignment2.html">
+ <span class="dropdown-text">assignment 2</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../assignments/assignment3.html">
+ <span class="dropdown-text">assignment 3</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../assignments/assignment4-palisades-eaton-fires.html">
+ <span class="dropdown-text">assignment 4</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../assignments/final-project.html">
+ <span class="dropdown-text">final project</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-bi-github" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+      <i class="bi bi-github" role="img">
+</i> 
+ <span class="menu-text"></span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-bi-github">    
+        <li>
+    <a class="dropdown-item" href="https://github.com/carmengg/MEDS-eds-220-course">
+ <span class="dropdown-text">Source code</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://github.com/carmengg/MEDS-eds-220-course/issues">
+ <span class="dropdown-text">Report a bug</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <div id="quarto-announcement" data-announcement-id="cf6b34a6e4e41db35edb89dcbd17f822" class="alert alert-primary hidden"><i class="bi bi-hammer quarto-announcement-icon"></i><div class="quarto-announcement-content">
+<p>This website is under construction.</p>
+</div><i class="bi bi-x-lg quarto-announcement-action"></i></div>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#week-10---discussion-section" id="toc-week-10---discussion-section" class="nav-link active" data-scroll-target="#week-10---discussion-section">Week 10 - Discussion section</a></li>
+  <li><a href="#about" id="toc-about" class="nav-link" data-scroll-target="#about">About</a></li>
+  <li><a href="#purpose" id="toc-purpose" class="nav-link" data-scroll-target="#purpose">Purpose</a></li>
+  <li><a href="#about-the-data" id="toc-about-the-data" class="nav-link" data-scroll-target="#about-the-data">About the data</a></li>
+  <li><a href="#follow-one-wind-vector" id="toc-follow-one-wind-vector" class="nav-link" data-scroll-target="#follow-one-wind-vector">1. Follow one wind vector</a></li>
+  <li><a href="#load-libraries" id="toc-load-libraries" class="nav-link" data-scroll-target="#load-libraries">2. Load libraries</a></li>
+  <li><a href="#select-the-county" id="toc-select-the-county" class="nav-link" data-scroll-target="#select-the-county">3. Select the county</a></li>
+  <li><a href="#access-the-wind-data" id="toc-access-the-wind-data" class="nav-link" data-scroll-target="#access-the-wind-data">4. Access the wind data</a></li>
+  <li><a href="#from-direction-and-speed-to-wind-components" id="toc-from-direction-and-speed-to-wind-components" class="nav-link" data-scroll-target="#from-direction-and-speed-to-wind-components">5. From direction and speed to wind components</a></li>
+  <li><a href="#weekly-means" id="toc-weekly-means" class="nav-link" data-scroll-target="#weekly-means">6. Weekly means</a></li>
+  <li><a href="#map-one-week" id="toc-map-one-week" class="nav-link" data-scroll-target="#map-one-week">7. Map one week</a></li>
+  <li><a href="#make-the-frames-and-the-gif" id="toc-make-the-frames-and-the-gif" class="nav-link" data-scroll-target="#make-the-frames-and-the-gif">8. Make the frames and the GIF</a></li>
+  <li><a href="#discussion" id="toc-discussion" class="nav-link" data-scroll-target="#discussion">9. Discussion</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Creating a GIF of weekly wind in Los Angeles County</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="week-10---discussion-section" class="level3">
+<h3 class="anchored" data-anchor-id="week-10---discussion-section">Week 10 - Discussion section</h3>
+</section>
+<section id="about" class="level2">
+<h2 class="anchored" data-anchor-id="about">About</h2>
+<p>Wind shapes where a fire spreads and where its smoke travels. The Palisades and Eaton fires in Los Angeles County, which we worked with in the week 8 discussion section, started on January 7, 2025 during a Santa Ana wind event, when strong winds blow from the inland deserts toward the coast. The wind does not blow this way all year, and it does not blow the same way everywhere. A fire that starts in the same place in July, or on the same day in another place, would send its smoke toward different communities.</p>
+</section>
+<section id="purpose" class="level2">
+<h2 class="anchored" data-anchor-id="purpose">Purpose</h2>
+<p>We will use one year of daily wind data to make a GIF of the wind in Los Angeles County, with one frame per week of 2025.</p>
+<p>In this discussion section, you will:</p>
+<ul>
+<li>follow how a wind direction and a wind speed become an arrow on a map</li>
+<li>request only part of a large remote dataset</li>
+<li>average wind over time using wind components</li>
+<li>combine individual frames into an animated GIF</li>
+<li>compare where the wind would carry smoke from the same place in different weeks</li>
+</ul>
+<p>This is the GIF we will make, and one of its 52 frames, the mean wind of the week of January 8, 2025:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="wind-gif-empty_files/figure-html/cell-05-1-wind-county-2025.gif" class="img-fluid figure-img"></p>
+<figcaption>The GIF we will make, with one frame for each week of 2025</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="wind-gif-empty_files/figure-html/cell-06-1-wind-county-week.png" class="img-fluid figure-img"></p>
+<figcaption>One frame: the mean wind of the week of January 8, 2025</figcaption>
+</figure>
+</div>
+</section>
+<section id="about-the-data" class="level2">
+<h2 class="anchored" data-anchor-id="about-the-data">About the data</h2>
+<p><strong>Wind.</strong> <a href="https://www.climatologylab.org/gridmet.html">gridMET</a> is a dataset of daily surface weather for the contiguous United States on a grid with cells of 1/24 of a degree (about 4 km), from 1979 to the present (Abatzoglou, 2013). We use two of its files for 2025, both for the wind at 10 m above the ground:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Variable in the file</th>
+<th>What it is</th>
+<th>Units</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>th_2025.nc</code></td>
+<td><code>wind_from_direction</code></td>
+<td>Daily mean direction the wind blows <strong>from</strong></td>
+<td>Degrees clockwise from north</td>
+</tr>
+<tr class="even">
+<td><code>vs_2025.nc</code></td>
+<td><code>wind_speed</code></td>
+<td>Daily mean wind speed</td>
+<td>Meters per second</td>
+</tr>
+</tbody>
+</table>
+<p>The files are on a THREDDS data server. This server lets us open a file over the internet and download only the days and the grid cells we ask for.</p>
+<p><strong>Counties.</strong> The US Census Bureau publishes <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html">cartographic boundary files</a>, which are simplified boundaries made for mapping. We use the 2023 county file at the 1:20,000,000 scale, <code>cb_2023_us_county_20m.zip</code>, which is smaller than 1 MB. Following the setup instructions, this file should be in the <code>data</code> directory next to this notebook. Do not unzip it.</p>
+<p><strong>Keep in mind.</strong> A weekly mean of the wind near the ground is a simplification. Wind changes from hour to hour within a week, and smoke that rises also moves with the wind higher up. The wind in gridMET also comes from weather data on a coarser grid than its 4 km cells, and we will see below that its wind direction only changes about every 12 km. The maps we make show the average direction of the wind near the ground, not the path of a smoke plume.</p>
+</section>
+<section id="follow-one-wind-vector" class="level2">
+<h2 class="anchored" data-anchor-id="follow-one-wind-vector">1. Follow one wind vector</h2>
+<p>Before writing any code, we follow the wind at one grid cell, from the values in the data to an arrow on the map. The numbers are the actual data for the grid cell at latitude 34.32 and longitude -118.39, in Los Angeles County.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="wind-gif-empty_files/figure-html/cell-11-1-wind-vector-diagram.png" class="img-fluid figure-img"></p>
+<figcaption>One wind vector, from the data to the map</figcaption>
+</figure>
+</div>
+<ol type="a">
+<li><strong>Panel 1: the data.</strong> For each day and each grid cell, the data has two numbers: the direction the wind comes <strong>from</strong>, in degrees clockwise from north, and the wind speed. The air moves the opposite way, and that is the way the smoke goes.</li>
+</ol>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Direction in the data</th>
+<th>The wind comes from</th>
+<th>The air moves toward</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>north</td>
+<td>south</td>
+</tr>
+<tr class="even">
+<td>90</td>
+<td>east</td>
+<td>west</td>
+</tr>
+<tr class="odd">
+<td>180</td>
+<td>south</td>
+<td>north</td>
+</tr>
+<tr class="even">
+<td>270</td>
+<td>west</td>
+<td>east</td>
+</tr>
+</tbody>
+</table>
+<p>On January 8, 2025 the wind at our grid cell came from 37 degrees, between north and east, at 8.6 m/s. The wind arrow points the opposite way, toward the southwest.</p>
+<ol start="2" type="a">
+<li><strong>Panel 2: the components.</strong> An angle is hard to average, so we describe the same arrow with two speeds, <code>u</code> and <code>v</code>.</li>
+</ol>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Measures the motion</th>
+<th>Positive</th>
+<th>Negative</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>u</code></td>
+<td>along east-west</td>
+<td>toward the east</td>
+<td>toward the west</td>
+</tr>
+<tr class="even">
+<td><code>v</code></td>
+<td>along north-south</td>
+<td>toward the north</td>
+<td>toward the south</td>
+</tr>
+</tbody>
+</table>
+<p><span class="math display">\[u = -\text{speed} \times \sin(\text{direction}), \qquad v = -\text{speed} \times \cos(\text{direction})\]</span></p>
+<p>The direction is measured from north, not from the east as in a math class, so the sine gives the east-west part and the cosine gives the north-south part. The minus signs are there because the direction tells us where the wind comes from, and the air moves the opposite way. For January 8, <code>u</code> = -5.2 m/s and <code>v</code> = -6.9 m/s, so the air moves toward the west and toward the south.</p>
+<ol start="3" type="a">
+<li><strong>Panel 3: the weekly mean.</strong> We want one arrow for each week, and we cannot get it by averaging the directions. Take one day with wind from 350 degrees and one day with wind from 10 degrees. Both winds come from close to north, but the mean of 350 and 10 is 180, a wind from the south.</li>
+</ol>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="wind-gif-empty_files/figure-html/cell-15-1-wind-direction-mean.png" class="img-fluid figure-img"></p>
+<figcaption>Why we average the components and not the directions</figcaption>
+</figure>
+</div>
+<p>The components do not have this problem, so we average the seven daily values of <code>u</code> and the seven daily values of <code>v</code>. These are the seven days of the week of January 8 at our grid cell:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Day</th>
+<th>Direction (degrees)</th>
+<th>Speed (m/s)</th>
+<th><code>u</code> (m/s)</th>
+<th><code>v</code> (m/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>January 8</td>
+<td>37</td>
+<td>8.6</td>
+<td>-5.2</td>
+<td>-6.9</td>
+</tr>
+<tr class="even">
+<td>January 9</td>
+<td>29</td>
+<td>4.3</td>
+<td>-2.1</td>
+<td>-3.8</td>
+</tr>
+<tr class="odd">
+<td>January 10</td>
+<td>37</td>
+<td>3.8</td>
+<td>-2.3</td>
+<td>-3.0</td>
+</tr>
+<tr class="even">
+<td>January 11</td>
+<td>15</td>
+<td>3.7</td>
+<td>-1.0</td>
+<td>-3.6</td>
+</tr>
+<tr class="odd">
+<td>January 12</td>
+<td>40</td>
+<td>4.4</td>
+<td>-2.8</td>
+<td>-3.4</td>
+</tr>
+<tr class="even">
+<td>January 13</td>
+<td>61</td>
+<td>6.5</td>
+<td>-5.7</td>
+<td>-3.2</td>
+</tr>
+<tr class="odd">
+<td>January 14</td>
+<td>47</td>
+<td>4.6</td>
+<td>-3.4</td>
+<td>-3.1</td>
+</tr>
+<tr class="even">
+<td><strong>Mean of the week</strong></td>
+<td></td>
+<td>5.1</td>
+<td><strong>-3.2</strong></td>
+<td><strong>-3.8</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The means use the unrounded values, so averaging a rounded column by hand can differ by 0.1.</p>
+<ol start="4" type="a">
+<li><strong>Panel 4: the map.</strong> We draw the weekly mean arrow at the location of the grid cell. Its length is the square root of u² + v², which is 5.0 m/s here. This is the speed of the weekly mean wind, and we use it to color the arrow. It is slightly smaller than the mean of the seven daily speeds (5.1 m/s), because days with wind in different directions partly cancel in the mean.</li>
+</ol>
+<p>The code follows the same four panels:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Panel</th>
+<th>What we do</th>
+<th>Step</th>
+<th>Main functions</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Download the direction and the speed around the county</td>
+<td>4</td>
+<td><code>sel()</code>, <code>load()</code></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Compute <code>u</code> and <code>v</code> for every day</td>
+<td>5</td>
+<td><code>np.sin()</code>, <code>np.cos()</code></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Average <code>u</code> and <code>v</code> over each week</td>
+<td>6</td>
+<td><code>resample()</code>, <code>mean()</code></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Draw the arrows, one map for each week</td>
+<td>7 and 8</td>
+<td><code>quiver()</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="load-libraries" class="level2">
+<h2 class="anchored" data-anchor-id="load-libraries">2. Load libraries</h2>
+<p>A GIF is a sequence of images called frames. We draw each frame with <code>matplotlib</code> and combine the frames with <code>PIL</code>.</p>
+<p><code>PIL</code> is the only library we have not used before. It is the import name of the <a href="https://pillow.readthedocs.io">Pillow</a> package, which is installed together with <code>matplotlib</code>, so you should already have it. If the cell below gives a <code>ModuleNotFoundError</code> for <code>PIL</code>, open a terminal and run:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> activate eds220-env</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> install <span class="at">-c</span> conda-forge pillow</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Then restart the kernel of your notebook.</p>
+<div id="cell-21" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> geopandas <span class="im">as</span> gpd</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> xarray <span class="im">as</span> xr</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> PIL.Image  <span class="co"># To combine frames into a GIF (the Pillow package)</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> Image  <span class="co"># To display a GIF in the notebook</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="select-the-county" class="level2">
+<h2 class="anchored" data-anchor-id="select-the-county">3. Select the county</h2>
+<ol type="a">
+<li>The wind data covers the whole contiguous United States and we only want one county, so we start with the county boundary. <code>gpd.read_file()</code> reads a zipped shapefile without unzipping it. Select Los Angeles County using the <code>NAME</code> column and the <code>STUSPS</code> column, which has the postal abbreviation of the state. County names repeat across states, so we also select the state. In the <code>NAME</code> column the county is <code>Los Angeles</code>, without the word County. The last line stops the notebook if the selection is not exactly one row.</li>
+</ol>
+<div id="cell-24" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Path to the zipped shapefile with the boundaries of all US counties</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>counties_fp <span class="op">=</span> os.path.join(<span class="st">"data"</span>, <span class="st">"cb_2023_us_county_20m.zip"</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Read the boundaries into a GeoDataFrame, one row for each county</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>counties <span class="op">=</span> ...</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Keep the row of Los Angeles County, California</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>county <span class="op">=</span> ...</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Stop here if the selection is not exactly one county</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">len</span>(county) <span class="op">==</span> <span class="dv">1</span>, <span class="st">"Select exactly one county"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ol start="2" type="a">
+<li>The wind grid uses longitude and latitude in the WGS 84 coordinate reference system (EPSG:4326), so we reproject the county to match it. Then we get its bounding box with the <code>total_bounds</code> attribute, which we will use to select the wind data, and we plot the county. Why does the bounding box reach so far south?</li>
+</ol>
+<div id="cell-26" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Coordinate reference system (CRS) of the county file</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"CRS of the county:"</span>, county.crs.name)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Reproject the county to the CRS of the wind grid (longitude and latitude, WGS 84)</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>county <span class="op">=</span> ...</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"CRS of the county after reprojecting:"</span>, county.crs.name)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Bounding box: minimum longitude, minimum latitude, maximum longitude, maximum latitude</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>minx, miny, maxx, maxy <span class="op">=</span> ...</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Bounding box:"</span>, county.total_bounds.<span class="bu">round</span>(<span class="dv">2</span>))</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot the county</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> county.plot(color<span class="op">=</span><span class="st">"lightgray"</span>, edgecolor<span class="op">=</span><span class="st">"black"</span>)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>ax.set_title(county[<span class="st">"NAMELSAD"</span>].iloc[<span class="dv">0</span>])</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Longitude"</span>)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"Latitude"</span>)</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="access-the-wind-data" class="level2">
+<h2 class="anchored" data-anchor-id="access-the-wind-data">4. Access the wind data</h2>
+<ol type="a">
+<li>The two addresses below point to the gridMET wind direction and wind speed files for 2025. They hold the two numbers of panel 1 of the diagram for every day and every grid cell. Use <code>xr.open_dataset()</code> to open each one. Then look at the dataset. What are its dimensions and how long is each one? What is the name of its data variable, and what are its units?</li>
+</ol>
+<div id="cell-29" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Addresses of the gridMET files for 2025 on the THREDDS data server</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>direction_url <span class="op">=</span> <span class="st">"https://thredds.northwestknowledge.net/thredds/dodsC/MET/th/th_2025.nc"</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>speed_url <span class="op">=</span> <span class="st">"https://thredds.northwestknowledge.net/thredds/dodsC/MET/vs/vs_2025.nc"</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Open the files over the internet. This reads their description, not the wind values</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>direction_ds <span class="op">=</span> ...</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>speed_ds <span class="op">=</span> ...</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>direction_ds</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ol start="2" type="a">
+<li>Opening the dataset did not download the wind values. One variable has 365 x 585 x 1386 values, about 296 million, and we only need the ones around the county. We select before we download:</li>
+</ol>
+<ul>
+<li>the first 364 days of the year, which make 52 complete weeks, and</li>
+<li>the grid cells inside the bounding box of the county, with 0.1 degrees added on every side to see the wind just outside the county.</li>
+</ul>
+<p>The <code>load()</code> method downloads the selected values into memory. Look at <code>direction_ds.lat</code>. Why does the latitude slice go from <code>maxy</code> to <code>miny</code>? Complete the selection for the wind speed. The name of its data variable is <code>wind_speed</code>.</p>
+<div id="cell-31" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Wind direction: select 52 weeks and the bounding box of the county, then download</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>direction <span class="op">=</span> (direction_ds[<span class="st">"wind_from_direction"</span>]</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>             .sel(day<span class="op">=</span><span class="bu">slice</span>(<span class="st">"2025-01-01"</span>, <span class="st">"2025-12-30"</span>),  <span class="co"># 364 days</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>                  lat<span class="op">=</span><span class="bu">slice</span>(maxy <span class="op">+</span> <span class="fl">0.1</span>, miny <span class="op">-</span> <span class="fl">0.1</span>),         <span class="co"># North to south</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>                  lon<span class="op">=</span><span class="bu">slice</span>(minx <span class="op">-</span> <span class="fl">0.1</span>, maxx <span class="op">+</span> <span class="fl">0.1</span>))         <span class="co"># West to east</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>             .load())</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Wind speed: the same days and the same grid cells</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>speed <span class="op">=</span> ...</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>direction</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ol start="3" type="a">
+<li>Look at one day of the data before computing anything. The cell below maps the two variables on January 8, 2025. Each small square is one grid cell, about 4 km wide. A direction is an angle, and 0 and 360 degrees are the same direction, so we map it with <code>twilight</code>, a colormap that starts and ends with the same color. Which of the two maps changes from one grid cell to the next, and which one changes in larger blocks? The gray cells have no data. Where are they?</li>
+</ol>
+<div id="cell-33" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The two numbers of panel 1 for every grid cell on January 8, 2025</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="fl">4.5</span>), layout<span class="op">=</span><span class="st">"constrained"</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Left: direction the wind comes from, with a circular colormap</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>direction.sel(day<span class="op">=</span><span class="st">"2025-01-08"</span>).plot(ax<span class="op">=</span>axes[<span class="dv">0</span>], cmap<span class="op">=</span><span class="st">"twilight"</span>, vmin<span class="op">=</span><span class="dv">0</span>, vmax<span class="op">=</span><span class="dv">360</span>,</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>                                     cbar_kwargs<span class="op">=</span>{<span class="st">"label"</span>: <span class="st">"Direction the wind comes from (degrees)"</span>})</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_title(<span class="st">"Wind direction on January 8, 2025"</span>)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Right: wind speed</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>speed.sel(day<span class="op">=</span><span class="st">"2025-01-08"</span>).plot(ax<span class="op">=</span>axes[<span class="dv">1</span>], cmap<span class="op">=</span><span class="st">"viridis"</span>,</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>                                 cbar_kwargs<span class="op">=</span>{<span class="st">"label"</span>: <span class="st">"Wind speed (m/s)"</span>})</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_title(<span class="st">"Wind speed on January 8, 2025"</span>)</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="co"># County boundary on top of both maps, and a gray background where there is no data</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> axes:</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    ax.set_facecolor(<span class="st">"gray"</span>)</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    county.boundary.plot(ax<span class="op">=</span>ax, color<span class="op">=</span><span class="st">"black"</span>, linewidth<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="st">"Longitude"</span>)</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    ax.set_ylabel(<span class="st">"Latitude"</span>)</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="from-direction-and-speed-to-wind-components" class="level2">
+<h2 class="anchored" data-anchor-id="from-direction-and-speed-to-wind-components">5. From direction and speed to wind components</h2>
+<p>This is panel 2 of the diagram, for every day and every grid cell at once. <code>np.sin()</code> and <code>np.cos()</code> need the angle in radians, so we convert the direction with <code>np.deg2rad()</code> first. Complete the northward component <code>v</code>.</p>
+<div id="cell-36" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert the direction from degrees to radians, which np.sin() and np.cos() need</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>theta <span class="op">=</span> np.deg2rad(direction)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Eastward component (m/s): positive when the air moves toward the east</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>u <span class="op">=</span> <span class="op">-</span>speed <span class="op">*</span> np.sin(theta)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Northward component (m/s): positive when the air moves toward the north</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> ...</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="weekly-means" class="level2">
+<h2 class="anchored" data-anchor-id="weekly-means">6. Weekly means</h2>
+<ol type="a">
+<li>This is panel 3 of the diagram. The <code>resample()</code> method groups a time dimension into periods, in the same way as <code>resample()</code> for a <code>pandas.DataFrame</code>. Use <code>resample(day="7D")</code> followed by <code>mean()</code> to get the mean of <code>u</code> and of <code>v</code> over each period of 7 days. How long is the <code>day</code> dimension now? Each week is labeled with its first day.</li>
+</ol>
+<div id="cell-39" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Mean of u and of v over each period of 7 days</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>u_weekly <span class="op">=</span> ...</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>v_weekly <span class="op">=</span> ...</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Number of weeks, and the first day of the first three weeks</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Number of weeks:"</span>, u_weekly.sizes[<span class="st">"day"</span>])</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>u_weekly.day.values[:<span class="dv">3</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ol start="2" type="a">
+<li>Check the result against the diagram. The cell below selects the week that starts on January 8, 2025 and the grid cell of the diagram, at latitude 34.32 and longitude -118.39. The argument <code>method="nearest"</code> selects the grid cell closest to these coordinates. Complete the selection for <code>v_weekly</code>. Do <code>u</code> and <code>v</code> match the last row of the table in step 1, and does the speed match the length of the arrow in panel 4 (5.0 m/s)?</li>
+</ol>
+<div id="cell-41" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Weekly mean wind at the grid cell of the diagram</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co"># The first sel() takes the week by its exact first day, the second one the nearest grid cell</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>u_cell <span class="op">=</span> u_weekly.sel(day<span class="op">=</span><span class="st">"2025-01-08"</span>).sel(lat<span class="op">=</span><span class="fl">34.32</span>, lon<span class="op">=-</span><span class="fl">118.39</span>, method<span class="op">=</span><span class="st">"nearest"</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>v_cell <span class="op">=</span> ...</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Components, and the speed of the weekly mean wind (the length of the arrow)</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"u:"</span>, <span class="bu">round</span>(<span class="bu">float</span>(u_cell), <span class="dv">1</span>))</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"v:"</span>, <span class="bu">round</span>(<span class="bu">float</span>(v_cell), <span class="dv">1</span>))</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"speed:"</span>, <span class="bu">round</span>(<span class="bu">float</span>(np.sqrt(u_cell<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> v_cell<span class="op">**</span><span class="dv">2</span>)), <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="map-one-week" class="level2">
+<h2 class="anchored" data-anchor-id="map-one-week">7. Map one week</h2>
+<ol type="a">
+<li>This is panel 4 of the diagram. The function below maps one week of wind around the county. The color of an arrow is the speed of the weekly mean wind. The wind direction repeats in blocks of 3 x 3 grid cells, so the function draws one arrow for every 3rd grid cell (about 12 km). Read the function and complete the line marked with <code>...</code>, which computes the speed of the weekly mean wind from <code>u_i</code> and <code>v_i</code>, as in panel 4.</li>
+</ol>
+<div id="cell-44" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Draw one arrow for every 3rd grid cell</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>step <span class="op">=</span> <span class="dv">3</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> plot_week(i):</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Map the weekly mean wind of week i (0 to 51) around the county and return the figure."""</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="co"># First day of week i and name of the county, for the title</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    week_start <span class="op">=</span> pd.to_datetime(u_weekly.day.values[i])</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    county_name <span class="op">=</span> county[<span class="st">"NAMELSAD"</span>].iloc[<span class="dv">0</span>]</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Components of week i at every 3rd grid cell. slice(None, None, step) is the same as [::step]</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    u_i <span class="op">=</span> u_weekly.isel(day<span class="op">=</span>i, lat<span class="op">=</span><span class="bu">slice</span>(<span class="va">None</span>, <span class="va">None</span>, step), lon<span class="op">=</span><span class="bu">slice</span>(<span class="va">None</span>, <span class="va">None</span>, step))</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    v_i <span class="op">=</span> v_weekly.isel(day<span class="op">=</span>i, lat<span class="op">=</span><span class="bu">slice</span>(<span class="va">None</span>, <span class="va">None</span>, step), lon<span class="op">=</span><span class="bu">slice</span>(<span class="va">None</span>, <span class="va">None</span>, step))</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Speed of the weekly mean wind, which is the length of each arrow</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    speed_i <span class="op">=</span> ...</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">6</span>), layout<span class="op">=</span><span class="st">"constrained"</span>)</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>    <span class="co"># County boundary</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>    county.boundary.plot(ax<span class="op">=</span>ax, color<span class="op">=</span><span class="st">"black"</span>, linewidth<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>    <span class="co"># One arrow at each selected grid cell, with components (u, v) and colored by speed.</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>    <span class="co"># clim keeps the same colors in every week. A larger scale draws shorter arrows,</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>    <span class="co"># and width sets how thick they are.</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    arrows <span class="op">=</span> ax.quiver(u_i.lon, u_i.lat, u_i.values, v_i.values, speed_i.values,</span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>                       cmap<span class="op">=</span><span class="st">"viridis"</span>, clim<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">10</span>), scale<span class="op">=</span><span class="dv">100</span>, width<span class="op">=</span><span class="fl">0.006</span>)</span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>    fig.colorbar(arrows, ax<span class="op">=</span>ax, shrink<span class="op">=</span><span class="fl">0.6</span>, label<span class="op">=</span><span class="st">"Speed of the weekly mean wind (m/s)"</span>)</span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Title with the name of the county and the first day of the week (%B writes the month)</span></span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>    ax.set_title(<span class="ss">f"</span><span class="sc">{</span>county_name<span class="sc">}</span><span class="ss">, week of </span><span class="sc">{</span>week_start<span class="sc">:</span><span class="op">%</span>B<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>week_start<span class="sc">.</span>day<span class="sc">}</span><span class="ss">, </span><span class="sc">{</span>week_start<span class="sc">.</span>year<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="st">"Longitude"</span>)</span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>    ax.set_ylabel(<span class="st">"Latitude"</span>)</span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> fig</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ol start="2" type="a">
+<li>Use the function to map the week with index 1, which is the second week of the year and starts on January 8, 2025. This is the week after the Palisades and Eaton fires started. Check that your map looks like the expected output on the course page before going on. Toward which direction does the wind blow? Where is it fastest?</li>
+</ol>
+<div id="cell-46" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Map of the week that starts on January 8, 2025</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> ...</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="make-the-frames-and-the-gif" class="level2">
+<h2 class="anchored" data-anchor-id="make-the-frames-and-the-gif">8. Make the frames and the GIF</h2>
+<ol type="a">
+<li>We save one image for each week in a new directory called <code>frames</code>. Complete the <code>for</code> loop so that it:</li>
+</ol>
+<ul>
+<li>makes the map of week <code>i</code> with <code>plot_week()</code> and stores it in <code>fig</code>,</li>
+<li>saves the figure with <code>fig.savefig()</code>, and</li>
+<li>closes the figure with <code>plt.close(fig)</code>, so that the 52 maps are not displayed in the notebook.</li>
+</ul>
+<div id="cell-49" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Create the directory for the frames, if it does not exist yet</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>os.makedirs(<span class="st">"frames"</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Number of weeks</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>n_weeks <span class="op">=</span> u_weekly.sizes[<span class="st">"day"</span>]</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(n_weeks):</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Make the map of week i</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    ...</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Save the figure as frames/week_00.png, frames/week_01.png, and so on</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    fig.savefig(<span class="ss">f"frames/week_</span><span class="sc">{</span>i<span class="sc">:02d}</span><span class="ss">.png"</span>, dpi<span class="op">=</span><span class="dv">100</span>)</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Close the figure</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    ...</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ol start="2" type="a">
+<li>The cell below opens the 52 frames in the order of the weeks and saves them as one GIF. Look at the <a href="https://pillow.readthedocs.io/en/stable/handbook/image-file-formats.html#gif-saving">documentation for saving GIF files</a>. What do the <code>duration</code> and <code>loop</code> arguments do?</li>
+</ol>
+<div id="cell-51" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Open the 52 frames in the order of the weeks</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>frames <span class="op">=</span> [PIL.Image.<span class="bu">open</span>(<span class="ss">f"frames/week_</span><span class="sc">{</span>i<span class="sc">:02d}</span><span class="ss">.png"</span>) <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(n_weeks)]</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Save the first frame as a GIF and add the other frames after it</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>frames[<span class="dv">0</span>].save(<span class="st">"wind_county_2025.gif"</span>,</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>               save_all<span class="op">=</span><span class="va">True</span>,             <span class="co"># Save every frame, not only the first one</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>               append_images<span class="op">=</span>frames[<span class="dv">1</span>:],  <span class="co"># The frames that follow the first one</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>               duration<span class="op">=</span><span class="dv">400</span>,</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>               loop<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Display the GIF</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>Image(filename<span class="op">=</span><span class="st">"wind_county_2025.gif"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="discussion" class="level2">
+<h2 class="anchored" data-anchor-id="discussion">9. Discussion</h2>
+<ol type="a">
+<li>The cell below maps the week of January 8 and the week of July 2, which have the indices 1 and 26. Use the two maps to fill in the table. If a fire started at the same place in each of these two weeks, would the smoke near the ground move toward the coast or toward the mountains and the desert?</li>
+</ol>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>Week of January 8</th>
+<th>Week of July 2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>The wind blows toward</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Speed of the fastest arrows (m/s)</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Smoke near the ground is carried toward</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<div id="cell-54" class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Maps of the week of January 8 and the week of July 2</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>fig_january <span class="op">=</span> plot_week(<span class="dv">1</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>fig_july <span class="op">=</span> plot_week(<span class="dv">26</span>)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ol start="2" type="a">
+<li><p>Is the wind the same everywhere inside the county in a given week? What does that mean for two fires that start on the same day in different parts of the county?</p></li>
+<li><p>We averaged the wind over a week and we used the wind near the ground. What do these two choices hide about where smoke goes?</p></li>
+<li><p>If there is time, change the county in step 3 to one you know in the contiguous United States, rerun the notebook from step 3 and compare its GIF with the one for Los Angeles County. Skip the check in step 6b, which only applies to Los Angeles County.</p></li>
+</ol>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<p>Abatzoglou, J. T. (2013). Development of gridded surface meteorological data for ecological applications and modelling. <em>International Journal of Climatology</em>, 33(1), 121-131. https://doi.org/10.1002/joc.3413</p>
+<p>California Department of Forestry and Fire Protection (CAL FIRE). Palisades Fire. https://www.fire.ca.gov/incidents/2025/1/7/palisades-fire</p>
+<p>California Department of Forestry and Fire Protection (CAL FIRE). Eaton Fire. https://www.fire.ca.gov/incidents/2025/1/7/eaton-fire</p>
+<p>U.S. Census Bureau (2023). Cartographic boundary files - shapefile. https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>This work is licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC Attribution-NonCommercial 4.0 International (CC BY-NC 4.0) License</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>This website is built with <a href="https://quarto.org/">Quarto</a> and <a href="https://github.com/MEDS-eds-220/MEDS-eds-220-course">GitHub pages</a>.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

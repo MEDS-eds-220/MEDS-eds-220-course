@@ -1,0 +1,438 @@
+---
+title: Creating a GIF of weekly wind in Los Angeles County
+subtitle: Week 10 - Discussion section
+week: 10
+image: images/wind-county-week.png
+sidebar: false
+---
+
+Wind shapes where a fire spreads and where its smoke travels. The Palisades and Eaton fires in Los Angeles County, which we worked with in the [week 8 discussion section](ds8-eji-eaton-palisades.qmd), started on January 7, 2025 [@cal_fire_palisades_2025; @cal_fire_eaton_2025] during a Santa Ana wind event, when strong winds blow from the inland deserts toward the coast. The wind does not blow this way all year, and it does not blow the same way everywhere. A fire that starts in the same place in July, or on the same day in another place, would send its smoke toward different communities.
+
+Here we will use one year of daily wind data to make a GIF of the wind in Los Angeles County, with one frame per week of 2025.
+
+:::{layout-ncol=2}
+![The GIF we will make, with one frame for each week of 2025](images/wind-county-2025.gif){fig-alt="Animated map of Los Angeles County with arrows that show the weekly mean wind for each of the 52 weeks of 2025, colored by wind speed."}
+
+![One frame: the mean wind of the week of January 8, 2025](images/wind-county-week.png){fig-alt="Map of Los Angeles County with arrows of the weekly mean wind for the week of January 8, 2025, colored by speed."}
+:::
+
+In this discussion section, you will:
+
+- follow how a wind direction and a wind speed become an arrow on a map
+- request only part of a large remote dataset
+- average wind over time using wind components
+- combine individual frames into an animated GIF
+- compare where the wind would carry smoke from the same place in different weeks
+
+## Setup
+
+:::{.callout-tip appearance="minimal"}
+1. Download the 2023 county cartographic boundary file at the 1:20,000,000 scale from the [US Census Bureau](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html). This is the direct link to the file: [`cb_2023_us_county_20m.zip`](https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_us_county_20m.zip).
+
+2. Add the file to the `data` directory in your `eds220-discussion-sections` directory. Do not unzip it.
+
+3. The notebook reads the wind data over the internet, so you will need an internet connection during the section.
+
+4. We use one new library, `PIL`. Run `import PIL` in a notebook cell before the section. If you get an error, follow the install lines in step 2.
+:::
+
+## General directions
+
+:::{.callout-tip appearance="minimal"}
+Download the student notebook, `section10-wind-gif-STUDENTS.ipynb`, from this [repository]({{< var shared-notebooks-folder >}}) to your `eds220-discussion-sections` directory and complete the steps in order. Step 1 has no code. The page shows the output of the main steps. The layout of your output can differ slightly, but the numbers should match. You can also [view the student notebook](../discussion-sections-upcoming/wind-gif-empty.ipynb) on this website.
+:::
+
+## About the data
+
+:::{.callout-note appearance="minimal"}
+[**gridMET**](https://www.climatologylab.org/gridmet.html) is a dataset of daily surface weather for the contiguous United States on a grid with cells of 1/24 of a degree (about 4 km), from 1979 to the present [@abatzoglou_development_2013]. We will use two of its files for 2025, both for the wind at 10 m above the ground:
+
+| File | Variable in the file | What it is | Units |
+|---|---|---|---|
+| `th_2025.nc` | `wind_from_direction` | Daily mean direction the wind blows **from** | Degrees clockwise from north |
+| `vs_2025.nc` | `wind_speed` | Daily mean wind speed | Meters per second |
+
+The files are on a THREDDS data server, which lets us open a file over the internet and download only the days and the grid cells we ask for.
+
+The US Census Bureau **cartographic boundary files** are simplified boundaries made for mapping [@us_census_bureau_cartographic_2023_counties]. We will use the 2023 county file at the 1:20,000,000 scale, which is smaller than 1 MB.
+
+A weekly mean of the wind near the ground is a simplification. Wind changes from hour to hour within a week, and smoke that rises also moves with the wind higher up. The wind in gridMET also comes from weather data on a coarser grid than its 4 km cells, and its wind direction only changes about every 12 km. The maps we make show the average direction of the wind near the ground, not the path of a smoke plume.
+:::
+
+## 1. Follow one wind vector
+
+Before writing any code, we follow the wind at one grid cell, from the values in the data to an arrow on the map. The numbers are the actual data for the grid cell at latitude 34.32 and longitude -118.39, in Los Angeles County.
+
+![](images/wind-vector-diagram.png){fig-alt="Diagram with four panels that follows one wind vector: the direction the wind comes from and its speed, the eastward and northward components of the arrow, the mean of the seven daily arrows of a week, and the weekly mean arrow drawn on a map of Los Angeles County."}
+
+a. **Panel 1: the data.** For each day and each grid cell, the data has two numbers: the direction the wind comes **from**, in degrees clockwise from north, and the wind speed. The air moves the opposite way, and that is the way the smoke goes.
+
+| Direction in the data | The wind comes from | The air moves toward |
+|---|---|---|
+| 0 | north | south |
+| 90 | east | west |
+| 180 | south | north |
+| 270 | west | east |
+
+On January 8, 2025 the wind at our grid cell came from 37 degrees, between north and east, at 8.6 m/s. The wind arrow points the opposite way, toward the southwest.
+
+b. **Panel 2: the components.** An angle is hard to average, so we describe the same arrow with two speeds, `u` and `v`.
+
+| Component | Measures the motion | Positive | Negative |
+|---|---|---|---|
+| `u` | along east-west | toward the east | toward the west |
+| `v` | along north-south | toward the north | toward the south |
+
+$$u = -\text{speed} \times \sin(\text{direction}), \qquad v = -\text{speed} \times \cos(\text{direction})$$
+
+The direction is measured from north, not from the east as in a math class, so the sine gives the east-west part and the cosine gives the north-south part. The minus signs are there because the direction tells us where the wind comes from, and the air moves the opposite way. For January 8, `u` = -5.2 m/s and `v` = -6.9 m/s, so the air moves toward the west and toward the south.
+
+c. **Panel 3: the weekly mean.** We want one arrow for each week, and we cannot get it by averaging the directions. Take one day with wind from 350 degrees and one day with wind from 10 degrees. Both winds come from close to north, but the mean of 350 and 10 is 180, a wind from the south.
+
+![](images/wind-direction-mean.png){fig-alt="Diagram with two panels. On the left, the mean of the directions 350 and 10 degrees gives a wind from the south, opposite to both days. On the right, the mean of the components gives a wind from the north."}
+
+The components do not have this problem, so we average the seven daily values of `u` and the seven daily values of `v`. These are the seven days of the week of January 8 at our grid cell:
+
+| Day | Direction (degrees) | Speed (m/s) | `u` (m/s) | `v` (m/s) |
+|---|---|---|---|---|
+| January 8 | 37 | 8.6 | -5.2 | -6.9 |
+| January 9 | 29 | 4.3 | -2.1 | -3.8 |
+| January 10 | 37 | 3.8 | -2.3 | -3.0 |
+| January 11 | 15 | 3.7 | -1.0 | -3.6 |
+| January 12 | 40 | 4.4 | -2.8 | -3.4 |
+| January 13 | 61 | 6.5 | -5.7 | -3.2 |
+| January 14 | 47 | 4.6 | -3.4 | -3.1 |
+| **Mean of the week** | | 5.1 | **-3.2** | **-3.8** |
+
+The means use the unrounded values, so averaging a rounded column by hand can differ by 0.1.
+
+d. **Panel 4: the map.** We draw the weekly mean arrow at the location of the grid cell. Its length is the square root of u² + v², which is 5.0 m/s here. This is the speed of the weekly mean wind, and we use it to color the arrow. It is slightly smaller than the mean of the seven daily speeds (5.1 m/s), because days with wind in different directions partly cancel in the mean.
+
+The code follows the same four panels:
+
+| Panel | What we do | Step | Main functions |
+|---|---|---|---|
+| 1 | Download the direction and the speed around the county | 4 | `sel()`, `load()` |
+| 2 | Compute `u` and `v` for every day | 5 | `np.sin()`, `np.cos()` |
+| 3 | Average `u` and `v` over each week | 6 | `resample()`, `mean()` |
+| 4 | Draw the arrows, one map for each week | 7 and 8 | `quiver()` |
+
+## 2. Load libraries
+
+A GIF is a sequence of images called frames. We draw each frame with `matplotlib` and combine the frames with `PIL`.
+
+`PIL` is the only library we have not used before. It is the import name of the [Pillow](https://pillow.readthedocs.io) package, which is installed together with `matplotlib`, so you should already have it. If the cell below gives a `ModuleNotFoundError` for `PIL`, open a terminal and run:
+
+```bash
+conda activate eds220-env
+conda install -c conda-forge pillow
+```
+
+Then restart the kernel of your notebook.
+
+```python
+import os
+import numpy as np
+import pandas as pd
+import geopandas as gpd
+import xarray as xr
+import matplotlib.pyplot as plt
+import PIL.Image  # To combine frames into a GIF (the Pillow package)
+from IPython.display import Image  # To display a GIF in the notebook
+```
+
+## 3. Select the county
+
+a. The wind data covers the whole contiguous United States and we only want one county, so we start with the county boundary. `gpd.read_file()` reads a zipped shapefile without unzipping it. Select Los Angeles County using the `NAME` column and the `STUSPS` column, which has the postal abbreviation of the state. County names repeat across states, so we also select the state. In the `NAME` column the county is `Los Angeles`, without the word County. The last line stops the notebook if the selection is not exactly one row.
+
+```python
+# Path to the zipped shapefile with the boundaries of all US counties
+counties_fp = os.path.join("data", "cb_2023_us_county_20m.zip")
+
+# Read the boundaries into a GeoDataFrame, one row for each county
+counties = ...
+
+# Keep the row of Los Angeles County, California
+county = ...
+
+# Stop here if the selection is not exactly one county
+assert len(county) == 1, "Select exactly one county"
+```
+
+b. The wind grid uses longitude and latitude in the WGS 84 coordinate reference system (EPSG:4326), so we reproject the county to match it. Then we get its bounding box with the `total_bounds` attribute, which we will use to select the wind data, and we plot the county. Why does the bounding box reach so far south?
+
+```python
+# Coordinate reference system (CRS) of the county file
+print("CRS of the county:", county.crs.name)
+
+# Reproject the county to the CRS of the wind grid (longitude and latitude, WGS 84)
+county = ...
+print("CRS of the county after reprojecting:", county.crs.name)
+
+# Bounding box: minimum longitude, minimum latitude, maximum longitude, maximum latitude
+minx, miny, maxx, maxy = ...
+print("Bounding box:", county.total_bounds.round(2))
+
+# Plot the county
+ax = county.plot(color="lightgray", edgecolor="black")
+ax.set_title(county["NAMELSAD"].iloc[0])
+ax.set_xlabel("Longitude")
+ax.set_ylabel("Latitude")
+plt.show()
+```
+
+Expected output:
+
+```
+CRS of the county: NAD83
+CRS of the county after reprojecting: WGS 84
+Bounding box: [-118.94   32.8  -117.65   34.82]
+```
+
+The cell also draws a map of the county.
+
+## 4. Access the wind data
+
+a. The two addresses below point to the gridMET wind direction and wind speed files for 2025. They hold the two numbers of panel 1 of the diagram for every day and every grid cell. Use `xr.open_dataset()` to open each one. Then look at the dataset. What are its dimensions and how long is each one? What is the name of its data variable, and what are its units?
+
+```python
+# Addresses of the gridMET files for 2025 on the THREDDS data server
+direction_url = "https://thredds.northwestknowledge.net/thredds/dodsC/MET/th/th_2025.nc"
+speed_url = "https://thredds.northwestknowledge.net/thredds/dodsC/MET/vs/vs_2025.nc"
+
+# Open the files over the internet. This reads their description, not the wind values
+direction_ds = ...
+speed_ds = ...
+
+direction_ds
+```
+
+b. Opening the dataset did not download the wind values. One variable has 365 x 585 x 1386 values, about 296 million, and we only need the ones around the county. We select before we download:
+
+- the first 364 days of the year, which make 52 complete weeks, and
+- the grid cells inside the bounding box of the county, with 0.1 degrees added on every side to see the wind just outside the county.
+
+The `load()` method downloads the selected values into memory. Look at `direction_ds.lat`. Why does the latitude slice go from `maxy` to `miny`? Complete the selection for the wind speed. The name of its data variable is `wind_speed`.
+
+```python
+# Wind direction: select 52 weeks and the bounding box of the county, then download
+direction = (direction_ds["wind_from_direction"]
+             .sel(day=slice("2025-01-01", "2025-12-30"),  # 364 days
+                  lat=slice(maxy + 0.1, miny - 0.1),         # North to south
+                  lon=slice(minx - 0.1, maxx + 0.1))         # West to east
+             .load())
+
+# Wind speed: the same days and the same grid cells
+speed = ...
+
+direction
+```
+
+c. Look at one day of the data before computing anything. The cell below maps the two variables on January 8, 2025. Each small square is one grid cell, about 4 km wide. A direction is an angle, and 0 and 360 degrees are the same direction, so we map it with `twilight`, a colormap that starts and ends with the same color. Which of the two maps changes from one grid cell to the next, and which one changes in larger blocks? The gray cells have no data. Where are they?
+
+```python
+# The two numbers of panel 1 for every grid cell on January 8, 2025
+fig, axes = plt.subplots(1, 2, figsize=(10, 4.5), layout="constrained")
+
+# Left: direction the wind comes from, with a circular colormap
+direction.sel(day="2025-01-08").plot(ax=axes[0], cmap="twilight", vmin=0, vmax=360,
+                                     cbar_kwargs={"label": "Direction the wind comes from (degrees)"})
+axes[0].set_title("Wind direction on January 8, 2025")
+
+# Right: wind speed
+speed.sel(day="2025-01-08").plot(ax=axes[1], cmap="viridis",
+                                 cbar_kwargs={"label": "Wind speed (m/s)"})
+axes[1].set_title("Wind speed on January 8, 2025")
+
+# County boundary on top of both maps, and a gray background where there is no data
+for ax in axes:
+    ax.set_facecolor("gray")
+    county.boundary.plot(ax=ax, color="black", linewidth=1)
+    ax.set_xlabel("Longitude")
+    ax.set_ylabel("Latitude")
+
+plt.show()
+```
+
+Expected output:
+
+![](images/wind-county-day.png){fig-alt="Two maps of the area around Los Angeles County on January 8, 2025. The map of wind direction changes in blocks of several grid cells and the map of wind speed changes from cell to cell."}
+
+## 5. From direction and speed to wind components
+
+This is panel 2 of the diagram, for every day and every grid cell at once. `np.sin()` and `np.cos()` need the angle in radians, so we convert the direction with `np.deg2rad()` first. Complete the northward component `v`.
+
+```python
+# Convert the direction from degrees to radians, which np.sin() and np.cos() need
+theta = np.deg2rad(direction)
+
+# Eastward component (m/s): positive when the air moves toward the east
+u = -speed * np.sin(theta)
+
+# Northward component (m/s): positive when the air moves toward the north
+v = ...
+```
+
+## 6. Weekly means
+
+a. This is panel 3 of the diagram. The `resample()` method groups a time dimension into periods, in the same way as `resample()` for a `pandas.DataFrame`. Use `resample(day="7D")` followed by `mean()` to get the mean of `u` and of `v` over each period of 7 days. How long is the `day` dimension now? Each week is labeled with its first day.
+
+```python
+# Mean of u and of v over each period of 7 days
+u_weekly = ...
+v_weekly = ...
+
+# Number of weeks, and the first day of the first three weeks
+print("Number of weeks:", u_weekly.sizes["day"])
+u_weekly.day.values[:3]
+```
+
+b. Check the result against the diagram. The cell below selects the week that starts on January 8, 2025 and the grid cell of the diagram, at latitude 34.32 and longitude -118.39. The argument `method="nearest"` selects the grid cell closest to these coordinates. Complete the selection for `v_weekly`. Do `u` and `v` match the last row of the table in step 1, and does the speed match the length of the arrow in panel 4 (5.0 m/s)?
+
+```python
+# Weekly mean wind at the grid cell of the diagram
+# The first sel() takes the week by its exact first day, the second one the nearest grid cell
+u_cell = u_weekly.sel(day="2025-01-08").sel(lat=34.32, lon=-118.39, method="nearest")
+v_cell = ...
+
+# Components, and the speed of the weekly mean wind (the length of the arrow)
+print("u:", round(float(u_cell), 1))
+print("v:", round(float(v_cell), 1))
+print("speed:", round(float(np.sqrt(u_cell**2 + v_cell**2)), 1))
+```
+
+Expected output:
+
+```
+u: -3.2
+v: -3.8
+speed: 5.0
+```
+
+## 7. Map one week
+
+a. This is panel 4 of the diagram. The function below maps one week of wind around the county. The color of an arrow is the speed of the weekly mean wind. The wind direction repeats in blocks of 3 x 3 grid cells, so the function draws one arrow for every 3rd grid cell (about 12 km). Read the function and complete the line marked with `...`, which computes the speed of the weekly mean wind from `u_i` and `v_i`, as in panel 4.
+
+```python
+# Draw one arrow for every 3rd grid cell
+step = 3
+
+
+def plot_week(i):
+    """Map the weekly mean wind of week i (0 to 51) around the county and return the figure."""
+    # First day of week i and name of the county, for the title
+    week_start = pd.to_datetime(u_weekly.day.values[i])
+    county_name = county["NAMELSAD"].iloc[0]
+
+    # Components of week i at every 3rd grid cell. slice(None, None, step) is the same as [::step]
+    u_i = u_weekly.isel(day=i, lat=slice(None, None, step), lon=slice(None, None, step))
+    v_i = v_weekly.isel(day=i, lat=slice(None, None, step), lon=slice(None, None, step))
+
+    # Speed of the weekly mean wind, which is the length of each arrow
+    speed_i = ...
+
+    fig, ax = plt.subplots(figsize=(6, 6), layout="constrained")
+
+    # County boundary
+    county.boundary.plot(ax=ax, color="black", linewidth=1)
+
+    # One arrow at each selected grid cell, with components (u, v) and colored by speed.
+    # clim keeps the same colors in every week. A larger scale draws shorter arrows,
+    # and width sets how thick they are.
+    arrows = ax.quiver(u_i.lon, u_i.lat, u_i.values, v_i.values, speed_i.values,
+                       cmap="viridis", clim=(0, 10), scale=100, width=0.006)
+    fig.colorbar(arrows, ax=ax, shrink=0.6, label="Speed of the weekly mean wind (m/s)")
+
+    # Title with the name of the county and the first day of the week (%B writes the month)
+    ax.set_title(f"{county_name}, week of {week_start:%B} {week_start.day}, {week_start.year}")
+    ax.set_xlabel("Longitude")
+    ax.set_ylabel("Latitude")
+
+    return fig
+```
+
+b. Use the function to map the week with index 1, which is the second week of the year and starts on January 8, 2025. This is the week after the Palisades and Eaton fires started. Check that your map looks like the expected output on the course page before going on. Toward which direction does the wind blow? Where is it fastest?
+
+```python
+# Map of the week that starts on January 8, 2025
+fig = ...
+plt.show()
+```
+
+Expected output:
+
+![](images/wind-county-week.png){fig-alt="Map of Los Angeles County with arrows of the weekly mean wind for the week of January 8, 2025, colored by speed."}
+
+## 8. Make the frames and the GIF
+
+a. We save one image for each week in a new directory called `frames`. Complete the `for` loop so that it:
+
+- makes the map of week `i` with `plot_week()` and stores it in `fig`,
+- saves the figure with `fig.savefig()`, and
+- closes the figure with `plt.close(fig)`, so that the 52 maps are not displayed in the notebook.
+
+```python
+# Create the directory for the frames, if it does not exist yet
+os.makedirs("frames", exist_ok=True)
+
+# Number of weeks
+n_weeks = u_weekly.sizes["day"]
+
+for i in range(n_weeks):
+    # Make the map of week i
+    ...
+    # Save the figure as frames/week_00.png, frames/week_01.png, and so on
+    fig.savefig(f"frames/week_{i:02d}.png", dpi=100)
+    # Close the figure
+    ...
+```
+
+b. The cell below opens the 52 frames in the order of the weeks and saves them as one GIF. Look at the [documentation for saving GIF files](https://pillow.readthedocs.io/en/stable/handbook/image-file-formats.html#gif-saving). What do the `duration` and `loop` arguments do?
+
+```python
+# Open the 52 frames in the order of the weeks
+frames = [PIL.Image.open(f"frames/week_{i:02d}.png") for i in range(n_weeks)]
+
+# Save the first frame as a GIF and add the other frames after it
+frames[0].save("wind_county_2025.gif",
+               save_all=True,             # Save every frame, not only the first one
+               append_images=frames[1:],  # The frames that follow the first one
+               duration=400,
+               loop=0)
+
+# Display the GIF
+Image(filename="wind_county_2025.gif")
+```
+
+Expected output:
+
+![](images/wind-county-2025.gif){fig-alt="Animated map of Los Angeles County with arrows of the weekly mean wind for the 52 weeks of 2025."}
+
+## 9. Discussion
+
+a. The cell below maps the week of January 8 and the week of July 2, which have the indices 1 and 26. Use the two maps to fill in the table. If a fire started at the same place in each of these two weeks, would the smoke near the ground move toward the coast or toward the mountains and the desert?
+
+| | Week of January 8 | Week of July 2 |
+|---|---|---|
+| The wind blows toward | | |
+| Speed of the fastest arrows (m/s) | | |
+| Smoke near the ground is carried toward | | |
+
+```python
+# Maps of the week of January 8 and the week of July 2
+fig_january = plot_week(1)
+fig_july = plot_week(26)
+plt.show()
+```
+
+Expected output:
+
+![](images/wind-county-jan-jul.png){fig-alt="Two maps of Los Angeles County with arrows of the weekly mean wind, for the week of January 8 and the week of July 2, 2025."}
+
+b. Is the wind the same everywhere inside the county in a given week? What does that mean for two fires that start on the same day in different parts of the county?
+
+c. We averaged the wind over a week and we used the wind near the ground. What do these two choices hide about where smoke goes?
+
+d. If there is time, change the county in step 3 to one you know in the contiguous United States, rerun the notebook from step 3 and compare its GIF with the one for Los Angeles County. Skip the check in step 6b, which only applies to Los Angeles County.
+
+## References
